@@ -1,3 +1,18 @@
+Bounded-Depth Quantum Non-Malleable Codes against Commuting Operators
+Copyright (c) 2026 Qian Peng and Peiwei Wu
+
+Manuscript and LaTeX source
+
+The manuscript, including main.tex, is licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0). You may share and adapt
+it for any purpose with appropriate attribution, a link to the license
+and an indication of any changes. The full license terms are available at
+https://creativecommons.org/licenses/by/4.0/legalcode.
+
+Verification software
+
+The following license applies to verify.py.
+
 MIT License
 
 Copyright (c) 2026 Qian Peng and Peiwei Wu

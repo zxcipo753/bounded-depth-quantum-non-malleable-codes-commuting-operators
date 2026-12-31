@@ -10,7 +10,7 @@ authors:
   - given-names: Peiwei
     family-names: Wu
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-31"
 repository-code: "https://github.com/zxcipo753/bounded-depth-quantum-non-malleable-codes-commuting-operators"
 license: "MIT"
@@ -21,6 +21,8 @@ keywords:
   - diamond norm
   - geometric locality
   - coding capacity
+  - quantum error correction
+  - quantum information theory
 preferred-citation:
   type: unpublished
   title: "Bounded-Depth Quantum Non-Malleable Codes against Commuting Operators"
