@@ -1,0 +1,30 @@
+{
+  "title": "Bounded-Depth Quantum Non-Malleable Codes against Commuting Operators",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
+    }
+  ],
+  "version": "1.0.0",
+  "publication_date": "2026-12-31",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "description": "<p>We construct keyless quantum non-malleable codes with exact recovery and full diamond-norm security against circuits with arbitrary commuting prior resources. For arbitrary wiring and fixed qubit arity, the rate is 1 − O(n<sup>−1/512</sup>) and the error is 2<sup>−Ω(n<sup>97/128</sup>)</sup> at a fixed positive fraction of logarithmic depth. On a bounded-traffic mesh of fixed dimension D, every fixed rate below one admits exponential error through depth c n<sup>1/D</sup>, where the positive coefficient depends on the rate gap. Every subdiameter depth bound therefore has capacity one. For constant depth, a single family approaches rate one for every fixed arity and depth, and separate fixed-gap families achieve exponential error.</p><p>Local equality checks on random labels limit the number of copied headers. A circuit implementation of two reversible shears and the header arithmetic permits detection in diameter time on a mesh. We prove matching depth orders for capacity collapse among families with detecting decoders of the corresponding depth and a separate spectrum-dependent bound for arbitrary encoders.</p><p>The manuscript and LaTeX source are licensed under CC BY 4.0. The verification program is licensed under MIT.</p>",
+  "keywords": [
+    "quantum non-malleable codes",
+    "bounded-depth circuits",
+    "commuting operators",
+    "diamond norm",
+    "geometric locality",
+    "coding capacity"
+  ]
+}

@@ -1,0 +1,2528 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,microtype}
+\usepackage[colorlinks,linkcolor=black,citecolor=black,urlcolor=black,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Bounded-Depth Quantum Non-Malleable Codes against Commuting Operators},pdfauthor={Qian Peng and Peiwei Wu}}
+\setlength{\emergencystretch}{2em}
+\setlist{topsep=4pt,itemsep=3pt,parsep=1pt}
+\raggedbottom
+\allowdisplaybreaks[2]
+\newtheorem{result}{Theorem}
+\renewcommand{\theresult}{\Alph{result}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\eprint}[1]{\href{https://eprint.iacr.org/#1}{IACR ePrint #1}}
+\newcommand{\qc}{C_{\mathrm{qc}}}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\pref}{pref}
+\DeclareMathOperator{\ASL}{ASL}
+\DeclareMathOperator{\id}{id}
+\title{Bounded-Depth Quantum Non-Malleable Codes\\against Commuting Operators}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}\and Peiwei Wu}
+\date{December 31, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove capacity one for keyless quantum non-malleable coding against bounded-depth circuits
+with arbitrary commuting prior resources. With arbitrary wiring and fixed qubit arity,
+Theorem~A gives rate $1-O(n^{-1/512})$ and error $2^{-\Omega(n^{97/128})}$ at a fixed
+positive fraction of logarithmic depth. On a bounded-traffic mesh in dimension $D$, Theorem~B
+gives exponential error at every fixed rate below one up to depth $c n^{1/D}$, where $c>0$
+depends on the rate gap. Theorem~C gives a single family approaching rate one for all
+fixed arities and depths, and separate families with exponential error at fixed positive
+gaps. The codes have uniform polynomial-time encoders and exact recovery.
+Security in full diamond norm protects arbitrary quantum messages entangled with a reference.
+For arbitrary wiring, local equality checks on random labels limit the number of copied
+keys. On a mesh, two reversible shears permit decoding within the time needed to cross
+the mesh. We prove matching orders of depth for capacity collapse among families with
+detecting decoders of the corresponding depth. The general converse for unrestricted decoders
+remains open.
+\end{abstract}
+
+\section{How far can a shallow circuit move a message?}\label{sec:question}
+
+Suppose we protect two packets separately and give each packet a header from which the
+receiver can recover its key. A single layer of disjoint swaps exchanges the packets,
+headers included. Both local checks still pass. For two independent logical qubits the
+resulting swap can be distinguished from every mixture of keeping the input and replacing
+it by a fixed state. For example, it takes $|01\rangle$ to $|10\rangle$ and $|10\rangle$
+to $|01\rangle$. No one replacement state gives both outcomes.
+
+Putting an address on every packet would distinguish these two positions.
+With $N$ packets, however, an address costs $\lceil\log N\rceil$ bits.
+This grows without bound precisely where we want a constant packet size to obtain an exponential
+error bound. We instead put a random word at each end of an edge and ask the receiver
+to compare the two copies. A permutation might preserve many edges.
+To bound how many it preserves, we will need expansion on ordered pairs as well as on
+vertices.
+
+\subsection{The channel tested by the receiver}\label{sec:model}
+All logarithms are binary. The length $n$ counts every stored qubit, including classical
+fields and padding. A uniform polynomial-time encoder $E$ uses private independent fair
+coins to store $k$ prescribed qubits. The detecting decoder $D$ has a classical success
+flag. Its output is block diagonal on the message space and an orthogonal one-dimensional
+failure sector. Write $\iota$ for the inclusion of the message summand, as an isometry
+or as a channel. We require $DE=\iota$ exactly.
+
+For each allowed channel $T$ on one word there must exist one $p\in[0,1]$ and one density
+operator $\sigma$ on the decoded space, possibly including failure, such that
+\begin{equation}\label{eq:security}
+ \|DTE-p\iota-(1-p)\Tr(\cdot)\sigma\|_\diamond\le\epsilon .
+\end{equation}
+The same pair works for every input and every reference $F$.
+On a joint input $\rho$ the replacement term outputs $\sigma\otimes\rho_F$.
+The observer sees the decoded system and $F$. Private environments are discarded.
+We use the full completely bounded trace norm as in~\cite[\S1, (1.1)]{PWQ}.
+A bound on states suffices for a Hermiticity-preserving difference.
+Embedding $X$ in the off-diagonal blocks $X/2,X^*/2$ of a Hermitian matrix preserves trace
+norm at input and output. Jordan decomposition and convexity then reduce to pure states
+of Schmidt rank at most $2^k$.
+
+Capacity is the supremum of asymptotic lower rates $k/n$ with exact recovery and vanishing
+worst-case error. Honest operations have no depth restriction in this definition.
+When we restrict the honest decoder, its depth counts the whole channel, including what
+happens on malformed words.
+
+\subsection{Depth bounds}\label{sec:results}
+A gate receives and returns at most $g$ qubits each way, for a fixed $g\ge2$.
+Gates in a layer have disjoint ports. Controls and active memory travel on counted wires.
+The locations may share arbitrary input-independent commuting advice as specified in Section~\ref{sec:gates}.
+Circuit workspace is polynomial and depth is worst case.
+On a mesh a bounded number of qubits can cross a lattice edge in one layer.
+Constants in asymptotic estimates may depend on fixed design and hardware parameters.
+
+\begin{result}[Arbitrary wiring]\label{thm:a}
+For each fixed $g$ there is a family satisfying \eqref{eq:security} at every depth at most $c_0\log n$, where
+\[
+ c_0=\frac{1}{2^{28}\log(100g)},\qquad
+ \frac{k}{n}=1-O(n^{-1/512}),\qquad
+ \epsilon\le 2^{-\Omega(n^{97/128})}.
+\]
+The capacity at this coefficient is one.
+\end{result}
+
+\begin{result}[Mesh]\label{thm:b}
+Fix the dimension $D$ and the hardware of Section~\ref{sec:mesh}.
+For every $0<\xi<1$ there are $c_{D,\xi}>0$ and a family of rate at least $1-\xi$ with
+$\epsilon\le 2^{-\Omega_{D,\xi}(n)}$ at depths up to $c_{D,\xi} n^{1/D}$.
+In particular every $o(n^{1/D})$ depth bound has capacity one.
+\end{result}
+
+\begin{result}[Constant depth]\label{thm:c}
+One family works eventually for each fixed pair of arity and depth bounds $g,d$. It satisfies
+\begin{equation}\label{eq:constant}
+ n-k=\Theta\!\left(\frac{n}{(\log n)^{1/32}}\right),\qquad
+ \epsilon\le 2^{-\Omega(n/(\log n)^{124/32})}.
+\end{equation}
+For each fixed $g,d$ and $0<\xi<1$ a separate family with constant packet size has rate
+at least $1-\xi$ and $\epsilon\le 2^{-\Omega_{g,d,\xi}(n)}$.
+\end{result}
+
+In Theorem~\ref{thm:b} the coefficient is chosen after the gap.
+The capacity statement covers every fixed polylogarithmic depth.
+In Theorem~\ref{thm:c} the eventual threshold may depend on $g,d$.
+The exponent in~\eqref{eq:constant} is also $\Omega((n-k)/(\log n)^{123/32})$.
+Section~\ref{sec:rank} shows why a linear exponent in $n$ requires a positive rate loss
+even at depth one.
+
+\paragraph{Which depth orders are sharp?}
+Our detecting decoders have depth $O(\log n)$ with arbitrary wiring and $O_D(n^{1/D})$
+on the mesh. Within the respective classes of families having such decoders, capacity
+is zero against the union over all constants in the corresponding depth bound.
+For a fixed decoder coefficient, a sufficiently large tampering coefficient suffices.
+This conclusion needs only a single readable logical bit.
+For arbitrary decoder complexity we prove a separate bound depending on the encoder spectrum,
+which can tend to zero. We obtain neither a sharp threshold coefficient nor a general
+collapse for unrestricted honest maps.
+
+\subsection{Earlier work and the two propagation arguments}\label{sec:earlier}
+\paragraph{Local and global circuits.}
+Ball, Dachman-Soled, Kulkarni and Malkin~\cite{BDKM} studied classical bounded fan-in
+circuits. Gupta, Maji and Wang~\cite{GMW} achieved rate one when each output depends on
+at most $\xi\log n$ inputs, $\xi<1$. In the unbounded fan-in model, Ball, Dachman-Soled,
+Guo, Malkin and Tan~\cite[Theorems 1--2]{BDGMT} treated small depth, including $\mathrm{AC}^0$.
+Both directions of incidence matter here. Theorem~\ref{thm:a} allows a polynomial number
+of inputs in a single cone but also limits how many output cones can meet one input.
+Freitag, Komargodski, Kondapaneni and Silbak~\cite{FKKS} attain rate one against bounded
+polynomial-depth tampering in the auxiliary-input random oracle model.
+Our codes use no oracle.
+
+For quantum operations, Bergamaschi~\cite[Theorem 1.3 and Appendix E]{Berg} gave a near-unit-rate
+Monte Carlo tamper code with near-linear error exponent for products of single-qubit channels.
+Even the opening swap uses gates across qubits. For quantum messages, Broadbent, Kapshikar
+and Rochette~\cite[Theorem 15]{BKRdet} prove the existence of tamper-detecting codes under
+simultaneous bounds on family size, Kraus rank and entanglement fidelity.
+Their later work~\cite[Theorem D and \S7.1]{BKR} gives efficient constant-rate non-malleability
+with exponential error for classical messages under bounded global computation.
+Here the message may be quantum, and gate locations may use shared commuting advice.
+Our argument does not require a finite gate set.
+
+Stambler~\cite[Theorems 1.1 and 6.1--6.2]{Sta} studies one-time memories for geometric
+circuits with classical processing. Sekii and Nishide~\cite{SN} give constant-depth and
+polynomial-depth results for one-time memories. Selecting one of two stored values is
+a different correctness and security experiment from~\eqref{eq:security}.
+
+\paragraph{Communication between shares.}
+Chattopadhyay and Li~\cite[Theorems 4 and 5.1]{CL} use transcript rectangles for deterministic
+classical tampering with bounded communication in each direction.
+Boddu, Goyal, Jain and Ribeiro~\cite[Theorems 1--2]{BGJR} separate an average-case two-share
+quantum rate approaching $1/11$ from a worst-case sublinear payload.
+Batra, Boddu and Jain~\cite[Theorems 1--2]{BBJ} give a two-share randomness encoder of
+rate $1/2$ and a three-share quantum code of rate $1/11$.
+Bergamaschi and Boddu~\cite[Theorem 1]{BB} give three-share tamper detection with a bound
+on prior entanglement. Our test concerns a prescribed message and a single simulator uniform
+over references.
+
+The closest communication result is Peng and Wu~\cite[Theorem C and \S\S25--26]{PWQ}.
+For $t\ge5$ equal quantum shares it gives every fixed rate below $(t-4)/t$ with exponential
+error at a sufficiently small positive linear communication budget.
+This already supplies the information-theoretic estimate behind Theorem~\ref{thm:b}.
+The mesh imposes an additional implementation problem.
+An unrestricted laboratory can compute a key by elimination and field inversion.
+A mesh decoder must move the bits of each intermediate word through bounded interfaces.
+Sections~\ref{sec:header}--\ref{sec:decoders} give an inversion-free header, replace the
+random multipliers by two shears, count the traffic including exterior wires, and implement
+the resulting detecting channel.
+
+\paragraph{What the split-state estimate supplies.}
+The ordered rank inequality in Peng and Wu~\cite[Part II, (B1)]{PWC} groups equal supplied
+answer tuples under a common marginal and sums from the middle of an ordered product.
+Their classical linear-exponent result assumes a Schmidt-number bound.
+The positive-functional form is~\cite[\S11.3, (11.2)]{PWQ}.
+The same quantum paper constructs the six-query rank defect in Section~11.2 and proves
+the two directions of tensor transport, the paired action and the resolvent estimate in
+Sections~11.4--11.6. We use the resulting guessing bound~\cite[\S11, Theorem 15]{PWQ}
+in Section~\ref{sec:coordinates}. The independent row pads, spectral split and comparison
+with a prepared return are also from~\cite[\S\S22 and 25]{PWQ}.
+Our use of them is specified in Section~\ref{sec:rows}.
+Theorem numbers refer to the linked preprints.
+
+\paragraph{Why arbitrary wiring needs another proof.}
+Divide the word into $t$ blocks of $m$ qubits. In each block reserve $\lfloor m/(t-1)\rfloor$
+sites for each other block and match the reserved sites in pairs across blocks.
+One layer can then use
+$\binom{t}{2}\lfloor m/(t-1)\rfloor=\Theta(n)$ crossing gates at fixed $t$.
+The geometry of the mesh gives a small communication coefficient.
+A fixed block partition here need not give one.
+
+Instead, Section~\ref{sec:local} extracts a key even when a list of other keys is disclosed,
+except for exact copies. Section~\ref{sec:encoding} controls these copies using an affine
+action, and stores a private sharing of a computation record for fast decoding.
+Sections~\ref{sec:sparse}--\ref{sec:effects} prove that suitably separated comparisons
+multiply on an arbitrary shared state. The key difficulty in Section~\ref{sec:stop} is
+that the set of copies is known only after reading the returned word.
+We retain a common reading until all but a small set of input translations have been removed.
+Section~\ref{sec:ac} concludes the estimates.
+
+\subsection{Commuting gates and the doubled circuit}\label{sec:gates}
+The finite-port convention is the stochastic operator matrix model of Todorov and Turowska~\cite[Definition 4.2 and Theorem 6.3]{TT},
+with the wire order of~\cite[\S3.1, (3.1)]{PWQ}. A state on a joint unital $C^*$-algebra
+supplies the prior resource independently of inputs and private coins.
+Distinct gate locations have commuting local algebras, including adjoints.
+For a local Heisenberg operation $\Phi$ the matrix
+\[
+ C_{ri,sj}=\Phi(|r\rangle\langle s|)_{ij}
+ \quad\text{satisfies}\quad C\ge0,\qquad
+ \sum_r C_{ri,rj}=\delta_{ij}I .
+\]
+The indices $i,j$ are inputs and $r,s$ are outputs.
+A suboperation has a matrix inequality $\le I$ in the second relation.
+Taking norm closures first, the matrix square root gives entries $V_{er,i}$ with $C_{ri,sj}=\sum_e V_{er,i}^*V_{es,j}$.
+These form an isometric or contractive column. The joint operation on disjoint ports pairs
+products of the commuting coefficients with the state.
+Cyclic representation and von Neumann closure preserve the commutations, including for
+an originally singular state.
+
+For two laboratories the whole-channel tracial reduction is~\cite[\S3.1, Proposition 7]{PWQ},
+using the periodic method of Haagerup, Junge and Xu~\cite[Theorem 2.1]{HJX}.
+Its finite tracial algebra may be diffuse. We use the direct vector formulation for the
+local comparisons below. All normalized partial traces in the comparisons are over finite
+registers. There is no traciality assumption on the prior and no use of Connes embedding.
+
+\paragraph{Counting wires.}
+A register of $b$ bits or qubits consumes $b$ ports.
+We use $\mathrm{QNC}^0$ for a constant number of bounded-arity layers in this model.
+Noncommuting writable memory from one gate to another uses such ports.
+An environment leaving the circuit can be arbitrarily large and is never used as a wire.
+Measurements and retained classical records can be dilated locally.
+Classical controls follow the same network, with no free scheduler, postselection or global
+fan-out. We allow convex mixtures with independent schedules by averaging the positive
+simulator coefficients. Local operations and classical communication (LOCC) across a cut
+must pay for each transmitted bit. For instance, along a chain of Bell pairs, simultaneous
+Bell measurements at the intermediate sites leave the endpoint correction determined by
+two parities. Free global classical processing could supply both parities in one round.
+Here the bits must travel along wires.
+
+This distinction also arises in measurement and feedforward circuits~\cite[Proposition 1]{ST}.
+Hadamard conjugation reverses all constituent controlled-NOT gates of a fan-out, giving
+parity. Nehoran, Slote and Yuen~\cite[Theorem 6.1 and Corollary 7.2]{NSY} give exact general
+unitary synthesis with exponential ancillary width in linear depth for binary gates and
+in constant depth with fan-out. Width alone leaves the bound $g^d$ on the number of external
+ports of a single forward or backward cone unchanged.
+
+\paragraph{One common inverse.}
+Let $U$ be a joint unitary dilation. A rectangular local isometry $V$ can be completed
+on a direct sum by the unitary
+\[
+ \begin{pmatrix}0&V^*\\ V&I-VV^*\end{pmatrix}.
+\]
+One can embed the initial and image sectors on opposite values of a private flag, swap
+them by $V,V^*$ and fix the orthogonal complement.
+This uses only local coefficients and leaves each transmitted wire in its prescribed space
+on genuine inputs. Retain the discarded registers.
+Save the actual header and payload outputs and run $U^*$ with those ports replaced by
+independent maximally mixed qubits with fresh purifications.
+The inverse acts on these dummies and the actual environment, including the ignored physical
+filler. It has no access to the saved outputs. This is an operation in the proof.
+
+In the undirected wire graph identify each inverse gate with its original location.
+Count a private dilation endpoint as one location and allow input, output and identity
+vertices. Conjugation cancels gates outside the successive supports because their coefficient
+algebras commute. A radius $10(d+1)$ ball therefore covers either direction in the real
+or doubled circuit, including a retained output and a recovered port.
+The degree is at most $10g$. We use the conservative allowance
+\begin{equation}\label{eq:cone}
+ C=(100g)^{1000(d+1)}
+\end{equation}
+for each incidence count in either direction, including at most twenty successive balls
+and twenty endpoint types. Completing a block or group is always charged separately.
+
+For fixed parameters the constructions are uniform in $n$.
+Smaller dyadic slacks suffice for any strict real slack.
+Sizes are rounded by integer arithmetic with fixed tie breaking.
+If a size or distance requirement fails at a finite length we use a zero-payload code.
+All the required inequalities hold eventually. Security is for the channel averaged over
+the private coins.
+
+\section{A packet key with a list of returned keys}\label{sec:local}
+A payload group in one packet may influence checked outputs in several other packets.
+In the local comparison we must know their returned keys as well as the key returned at
+home. A literal copy of the original header would expose the key we are trying to replace
+by a fresh string. The following lemma marks such copies with a star.
+Section~\ref{sec:graph} will bound their number separately.
+
+\paragraph{Scales.}
+The parameter $\Lambda$ controls both the redundancy and the number of locations a comparison
+can meet. The powers below allow for the successive costs of disclosing the list, testing
+a quantum input and choosing separated packets.
+
+Take an integer $\Lambda$ tending to infinity, or a sufficiently large fixed integer.
+Set $\lambda=\Lambda^{100}$, $[x]_2=2^{\lceil\log x\rceil}$, $\nu=\lceil\log_2(n+1)\rceil$.
+We assume
+\[
+ C\le\Lambda,\qquad n\ge\Lambda^{13000}.
+\]
+Under these inequalities all packet estimates hold for sufficiently large $\Lambda$, with
+constants independent of $n$. Set
+\[
+ T_*=[\Lambda^{313}]_2,\quad L=\Lambda^{2110},\quad
+ r=[\Lambda^{418}]_2,\quad s=[\Lambda^{735}]_2,\quad
+ h=128T_*s,\quad M=\Lambda^{1055}.
+\]
+
+The list length $T_*$ and the fingerprint length $r$ have product $O(\Lambda^{731})$.
+We take $s$ slightly larger in order to pay for this disclosure.
+The parameter $M$ controls the moment used for the two long sources.
+The packet payload and its checks will be specified after the extraction argument.
+
+\subsection{The comparison and its moment bound}\label{sec:list}
+
+\begin{lemma}[Simultaneous list comparison]\label{lem:list}
+
+Two commuting parties, Alice and Bob, receive independent uniform $L$-bit strings $X,Y$.
+They produce up to $T_*$ pairs $(X_j',Y_j')$ by local instruments, Alice supplying the
+left entries. In this section $d$ denotes a fixed label of at most $L$ bits.
+Each $d_j$ is an additional output of Alice of the same length.
+We pad all these labels to $L$ bits. Put
+\[
+ Z=F_d(X,Y),\qquad
+ V_j=\begin{cases}
+ * &(d_j,X_j',Y_j')=(d,X,Y),\\
+ F_{d_j}(X_j',Y_j')&\text{otherwise}.
+ \end{cases}
+\]
+There is a uniform polynomial-time choice of $F$ with $h$ output bits such that, for Bob's
+remaining algebra $\mathcal B$ including his outputs and any local quantum registers,
+\begin{equation}\label{eq:list}
+ \|\omega_{ZV\mathcal B}-U_h\otimes\omega_{V\mathcal B}\|
+       \le 2^{-\Omega(r)} .
+\end{equation}
+The norm is the predual norm. Bob may use a common state of arbitrary dimension.
+In particular the positions of all stars are available.
+
+\end{lemma}
+
+The proof occupies the rest of this section. We use the polynomial evaluation and noncommuting
+centered-moment method of Cheng and Wu~\cite[proof of Theorem 6.4, (6.5)--(6.9)]{CW}.
+We give the estimate for subnormalized positive functionals because the header comparison
+will select records before normalizing.
+
+Write $E_{N,w,m}$ for the following seeded evaluation with an $s$-bit seed.
+If $N\ge2mw$ and $w\ge s$, form $E(W,a)=E_{N,w,m}(W,a)$ by reading the first $2m$ field
+coefficients of $W$ and evaluating at the embedding of the $s$-bit seed $a$ into the $w$-bit
+field. For uniform $W$, distinct rows indexed by at most $2m$ seeds are independent and
+uniform by Vandermonde inversion. If the subnormalized functionals for $W$ satisfy $\rho_x\le2^{d_0-N}\sigma$
+with $\sigma(1)=1$ and total mass at most one, the full norm error against the side algebra
+and an independent public uniform seed is at most
+\begin{equation}\label{eq:moment}
+ 4m\, 2^{d_0/(2m)-s/2}.
+\end{equation}
+For each $x$ the test is $H_x=2^{-s}\sum_a(B_{a,E(x,a)}-\mathbb E_z B_{a,z})$ for self-adjoint
+contractions. H\"older on the spectral measures bounds the error by $(\sum_x\rho_x(H_x^{2m}))^{1/(2m)}$.
+After domination, averaging over uniform $x$ annihilates every word with an index occurring
+once, even when the factors do not commute. The equality patterns and their labels give
+at most $(2m)^{2m}2^{sm}$ remaining words of norm at most $2^{2m}$, proving~\eqref{eq:moment}.
+
+For $E_X,E_Y,E_Z$ the triples $(N,w,m)$ are, respectively,
+\[
+ (L,h,M),\qquad (L,s,M),\qquad (h,s,64T_*).
+\] In particular $2Mh\le1024\Lambda^{2103}\le L$ eventually and $2(64T_*)s=h$.
+The bound in~\eqref{eq:moment} is $2^{-\Omega(s)}$ for the first two with $d_0=O(T_*rh)$
+and for the last with $d_0\le 2(T_*+1)s$. In the first case $T_*rh/M=O(\Lambda^{724})$.
+
+\subsection{Transferring a seed with side information}\label{sec:transfer}
+
+We give a few details about functionals to specify the infinite-dimensional comparison.
+The norm of a Hermitian functional is the supremum on self-adjoint contractions (take
+the real part after a scalar phase). For diagonal labels it sums over blocks.
+A state has a vector representation by completing the algebra modulo null vectors for
+$\langle a,b\rangle=\omega(a^*b)$ with left multiplication and vector $1$.
+Left multiplication by $x$ is bounded by $\|x\|$ since $x^*x\le\|x\|^2 I$.
+For a Hermitian functional of norm one a decomposition as the difference of two positive
+functionals of total mass one follows by separation.
+The convex hull of states and their negatives is weak-star compact as the image of two
+state spaces and $[0,1]$. Its support function on self-adjoint elements is the operator
+norm (vector states already suffice), so separation gives the assertion.
+For a difference of normalized states the two masses consequently equal half the norm.
+We use only these properties of the positive and negative parts.
+
+For clarity we give the state comparison behind the alternation.
+Each classical computation can be made reversible with a retained input copy.
+A send transmits a new copy and preserves all old records.
+Taking one von Neumann closure and its full commutant, the two laboratories may be enlarged
+to mutual commutants $\mathcal A,\mathcal A'$ in a vector representation, with the finite
+registers assigned to their owners. This enlargement is only for the comparisons.
+Write $\beta$ for the infimum of vector distances over common representations.
+For normalized states
+\[
+ \|\rho-\tau\|\le2\beta(\rho,\tau),\qquad
+ \beta(\rho,\tau)\le\sqrt{2\|\rho-\tau\|}.
+\]
+For the first bound expand the vector functionals.
+For the second dominate both by $\rho+(\tau-\rho)_+$, realize each decomposition of this
+functional by a direct sum, align the vectors for the sum and discard the two remainder
+vectors. Each has squared norm $\|\rho-\tau\|/2$.
+
+The alignment used here works in the given commutant with extra local workspace.
+Equal vector functionals give a cyclic intertwiner $b\xi\mapsto b\zeta$ extended by zero.
+Given a comparison pair in a second representation, the two intertwiners $V,W$ to that
+representation give a contraction $V^*W$ in the first commutant with the desired overlap.
+Unitary dilation on two copies preserves that overlap.
+This also proves the triangle inequality by alignment and permits arbitrary slack at the
+infimum. Restriction and channels contract the distance.
+For classical labels one can align in each orthogonal label block.
+
+\paragraph{The transfer rule.}
+
+If a copied string $K$ on one side has distance $e$ from uniform independent of the other
+side, it may be sent as a seed to the other side. If independent-seed extraction there
+from its source has vector error $f$ against the sender just before sending, the new string
+has vector error at most $2e+f$ against the remaining sender.
+Indeed just after sending the recipient's marginal differs by $e$ from that with an independent
+uniform seed. The latter can be purified with a fresh entangled pair.
+Align on the sender, then compute at the recipient.
+The purifying seed copy at the sender is classical in the test since the recipient keeps
+its copy. Returning to the real joint state and its marginal costs $e$ each.
+Extra sends \emph{from} the side against which uniformity holds preserve the bound by
+restriction.
+
+Sending $l$ qubits to a side raises its domination exponent by at most $2l$.
+Cauchy--Schwarz on the $2^l$ vector components bounds a positive joint functional by $2^l$
+times its marginal tensored with unnormalized trace.
+Conditioning on a transcript with copies on both sides costs at most $\log(1/\Pr[\mathrm{transcript}])$.
+These facts apply to $X$ and $Y$, which start with exponent zero against the other side.
+
+For $E_Z$, suppose the current $h$-bit string $z$ is within $e$ of uniform against Bob.
+Alice may send Bob up to $(T_*+1)s$ bits before the extraction seed returns.
+In the use below these are only prefixes. The norm and alignment estimates apply blockwise
+with the sum of squared vector distances over the blocks, by the orthogonal summands of
+a representation of a direct sum. Bob's computations on them can be postponed.
+
+For the independent-seed comparison, the ideal uniform marginal on $z$ and the old Bob
+has a nearby extension to the messages. To see this, in each $z=v$ block take as its ideal
+vector $2^{-h/2}$ times the entire state after the sends, with a new label.
+Align to the actual block on the old Bob algebra, then restrict the aligned representatives
+to include the messages. The sum of squared vector differences is at most $e^2$ up to
+arbitrary slack. Each ideal old marginal is $2^{-h}\rho_{\rm Bob}$, so the extension has
+domination cost $2(T_*+1)s$. Applying~\eqref{eq:moment} in this ideal extension and comparing
+both joint and marginal gives $f\le2e+2^{-\Omega(s)}$.
+This avoids taking a square root of the preceding round's error.
+
+\subsection{Fingerprints and the order of the messages}\label{sec:schedule}
+
+Write $x_0=\pref_r X$, $y_0=\pref_r Y$ and $y_1=Y_{r+1:r+s}$.
+Let $J_R$ denote evaluation at $R$ of a word viewed as a coefficient polynomial, starting
+at degree zero. Evaluate $X\Vert d$ and $Y$ as polynomials in $r$-bit coefficients with
+zero padding, at $R=x_0+y_0$. The advice and initial string are
+\[
+ \mathfrak a=(x_0,y_0,J_R(X\Vert d),J_R(Y)), \qquad z=E_X(X,y_1).
+\]
+For $P=\operatorname{pref}_s z$ and $A=E_Y(Y,P)$ the short round returns $E_X(X,A)$.
+The long round computes $C_0=E_Z(z,A)$, $B_0=E_Y(Y,C_0)$ and returns $E_X(X,B_0)$.
+For each advice bit in order run short then long for zero, long then short for one.
+The final string is $F_d$. Every primed computation follows the same rule.
+
+Equal advice forces equal prefixes. By no signalling, $R$ is uniform given $(X,(X_j',d_j)_j)$
+and separately given $(Y,(Y_j')_j)$. The root bound \emph{before} conditioning on prefix
+equality shows that substituting advice equality for actual equality fails with probability
+at most $2T_*\lceil 2L/r\rceil2^{-r}$.
+
+First exchange all prefixes and evaluations needed for the advices, using at most $b_0=4(T_*+1)r$
+bits. Discard transcripts of probability below $2^{-2b_0}$, of total mass at most $2^{-b_0}$.
+Then Bob sends $y_1$ and all $y'_{1j}$. The initial unprimed string has vector error $2^{-\Omega(s)}$
+against Bob on each retained transcript. In fact fixing incoming transcript values makes
+the two local filters commute. Alice's filtered functional at each $x$ is dominated by
+$2^{-L}$ times the original Bob state. Apply~\eqref{eq:moment} before Bob's filter with
+independent $y_1$. For each $y_1$ Bob can generate the remaining uniform bits coherently,
+run his prescribed filter and copy the primed seeds.
+Alice's retained copy of $y_1$ removes off-diagonal seed terms on Bob's side.
+This is a trace-nonincreasing operation on the seeded comparison.
+Normalization costs at most $2^{2b_0}$ before converting to vector distance, and $b_0=o(s)$.
+
+For precision the following schedule describes the extra sends for each primed path.
+At every ordinary receive the next unprimed value is computed immediately.
+An ordinary short round sends $P,A$, and a long one sends $P,A,C_0,B_0$.
+
+\begin{itemize}
+\item At equal bits before the first difference each ordinary send is followed by its primed counterpart.
+\item For short-long against long-short, send the whole incoming $z'$ after $P$.
+Bob sends the last response of that primed long round after $A$.
+In the next round the order is $P,P',A,A',C_0,z'_{\rm next},B_0$.
+Here the new primed short output goes to Bob after he computes $B_0$.
+\item For long-short against short-long the first round has order $P,P',A,A',C_0,z'_{\rm mid},B_0$.
+Bob computes the last primed long response from $z'_{\rm mid},Y'$ and sends it after $B_0$.
+The second round has order $P,z'_{\rm next},A$.
+\item After the first differing bit Bob holds the completed primed string.
+He sends the next primed round's last response before the ordinary round.
+Alice sends the resulting primed string just before Bob sends the last ordinary response,
+after he has computed it.
+\end{itemize}
+
+For a list, concatenate the extra sends in each gap in the displayed orders, putting end-of-round
+sends before start-of-round sends. Within a gap they all leave the side against which
+the current unprimed value is uniform. The only Alice-to-Bob messages before the seed
+return in an unprimed long round are $P$ and at most $T_*$ primed prefixes.
+No path needs a response from another primed path.
+Thus the short-source comparison in Section~\ref{sec:transfer} applies with exactly the
+indicated leakage. The total communication is $O(T_*rh)$, so~\eqref{eq:moment} applies
+to the two long sources throughout. A path identical throughout needs no final disclosure.
+
+The number of ordinary receives per round is bounded independently of the list size.
+A round has error at most $K(e+2^{-\Omega(s)})$ for an absolute $K$, and there are $8r$
+rounds. The final vector error is still $2^{-\Omega(s)}$.
+Bob has every required nonstar value. Tracing out the auxiliary copies recovers the actual
+classical and residual registers since they were computed by copies with the controls
+retained. Charging the discarded mass and the collision probability on the joint and ideal
+sides proves~\eqref{eq:list}.
+
+In these comparisons we represent the raw words by uniform superpositions with protected
+local copies. Returned classical controls are kept with their local purifying registers.
+Sending a copy can dephase a control locally. It does not change the ultimate diagonal
+blocks. In the initial extraction the record predicate at Alice uses only Alice's own
+labels and fixed incoming constants. Before Bob's filter the dominated assemblage is therefore
+independent of his fresh seed. In each later use the only entropy charges for the two
+raw words are the initial conditioning and the transmitted wires.
+
+For the short $E_Z$ application one may first align the old Bob marginal with the prefix
+registers still on the purifying side, then include those registers on the tested side.
+Alignment preserves the old marginal and the dimension bound applies to \emph{any} such
+extension. The error recursion has a fixed multiplicative constant per ordinary round
+since extra sends in a gap can be grouped. The required strict inequalities are $313+418=731<735$,
+$313+418+1048-1055=724<735$, and $1055+1048<2110$.
+
+This proves Lemma~\ref{lem:list}.\hfill$\square$
+
+\section{The encoded word}\label{sec:encoding}
+
+The encoder has two tasks. It must keep the data readable if all local keys are correct,
+and it must preserve a record of which packets still contain the data after tampering.
+We first specify three nested quantum codes within a packet.
+A graph of classical labels limits copies of the key material.
+A second graph places Bell pairs between packets to test whether the packets have behaved
+consistently. The global data code permits the last comparison to ignore a small set of
+packets.
+
+Throughout the construction a \emph{packet} contains several \emph{groups}, each group
+consists of \emph{blocks}, and a block consists of field symbols.
+A block is the smallest unit tested at a returned key.
+A group is the unit on which the proof attempts quantum recovery.
+
+\subsection{Erasure, cleaning and two reversible shears}\label{sec:css}
+
+For $2t<l\le q=2^u$, choose distinct $\alpha_i\in\mathbb F_q$ and form
+\[
+ v_i^2=\prod_{j\ne i}(\alpha_i-\alpha_j)^{-1},\qquad
+ H_{ji}=v_i\alpha_i^j\quad(0\le j<t).
+\]
+Squaring is bijective. Interpolation at degree $l-1$ applied to monomials through degree
+$2t-2$ gives $HH^{\mathsf T}=0$. Every $t$ columns are independent.
+Put $S=\operatorname{row}(H)$. The Calderbank--Shor--Steane (CSS) isometry sends the basis
+vector indexed by $x+S\in S^\perp/S$ to $|S|^{-1/2}\sum_{z\in S}|x+z\rangle$.
+These disjoint cosets carry $l-2t$ symbols. The stabilizers are translations by $S$ and
+phase characters from $S$, acting by $(-1)^{\operatorname{Tr}_{q/2}(z\cdot x)}$.
+Products form a group whose average projects onto the common fixed space, exactly the
+displayed coset space. A nonzero syndrome takes it to an orthogonal space.
+Pairing a nonzero field word against arbitrary multiples detects it since the absolute
+trace is a nonzero binary functional. The two Pauli components $a,b$ pass exactly when
+$Ha=Hb=0$, using the absolute trace for the phase pairing and all field multiples of the
+rows. Hence the code projector has
+\begin{equation}\label{eq:erasure}
+ P O_D P = \frac{\operatorname{Tr}O_D}{\dim D}P
+\end{equation}
+on at most $t$ positions, including subsets of their bits.
+With extra systems the trace is partial over $D$. This is Pauli expansion, so it holds
+coefficientwise over ancillary algebras. In particular these positions are maximally mixed
+and independent of any external system. Each logical Pauli can be represented away from
+any such positions by adding check rows to both components.
+We call this change of representative \emph{cleaning}.
+These properties hold in parallel over columns with whole rows as positions.
+A fixed Pauli translate preserves~\eqref{eq:erasure}.
+
+Errors on at most $\lfloor t/2\rfloor$ positions have orthogonal Pauli images for distinct
+Pauli labels, by~\eqref{eq:erasure} on a union. An isometry taking these images to the
+original vector and a label extends to a unitary with spare registers.
+This recovery is used only in the proof.
+
+\paragraph{The double shear.}
+
+The multiplier in~\cite[\S25.1, (25.2)]{PWQ} would require the decoder to invert a variable
+field element. We use a random binary-linear symbol transformation, called a scaling below,
+whose inverse has the same cost as its forward map.
+For even dyadic $u$, split the $u$ binary coordinates into $(x,y)$, two words of the $u/2$-bit
+field. Use $u$ fresh bits for independent uniform elements $a,b$ in that field.
+Use two shears, first $y\gets y+ax$, then $x\gets x+by$.
+Each is its own inverse. This is a binary-linear Clifford basis permutation, with the
+corresponding inverse transpose on phase labels. The field for the shears needs only a
+binary identification with each half. It does not have to implement multiplication in
+the CSS field.
+
+Under either the inverse or transpose of this random transformation, a fixed nonzero Pauli
+component gives any prescribed new component with probability at most $2^{-u/2}$.
+Indeed the action is again two independent shears on alternate coordinates, using the
+dual trace coordinates for a phase. If the first shear has a nonzero control, its target
+is uniform and remains unchanged in the second step.
+Otherwise the second shear has a nonzero control. Changing between fixed trace-dual coordinates
+and the original phase pairing is an invertible relabeling.
+Use independent scalings at the different positions of one CSS column.
+For a fixed nonidentity Pauli the chance to pass after undoing the scalings is at most
+\begin{equation}\label{eq:shear}
+                       q^{-t/2}.
+\end{equation}
+A nonzero component of weight at most $t$ cannot pass.
+Otherwise condition on all but $t$ nonzero positions.
+The syndrome fixes the remaining $t$ values by column independence and the preceding bound
+multiplies. Equation~\eqref{eq:erasure} holds for every fixed scaling and Pauli translate.
+Both layers preserve the class of pure translations.
+
+Thus the price of avoiding inversion is a factor of two in the syndrome exponent for one
+check. This is affordable both locally and in the mesh argument.
+
+\subsection{Packet sizes and classical headers}\label{sec:packet}
+
+Reserve $H=\lfloor n/\lambda\rfloor$ computational-basis qubits for the linear sharing
+in Section~\ref{sec:transcript} and fixed padding.
+Put
+\[
+ B=\Lambda^{3900},\qquad N=\lfloor(n-H)/B\rfloor,\qquad
+ \alpha=\Lambda^{-300}.
+\]
+Fewer than $B$ qubits remain after this allocation.
+They are unused physical filler. Given the labels $d_i$ of Section~\ref{sec:graph}, sample
+independent uniform $X_i,Y_i$ for each packet and form $Z_i=F_{d_i}(X_i,Y_i)$.
+The coins used in the next step are also independent across packets.
+
+Let $R_c=\Lambda^{314}$, $v=\Lambda^{2429}$ and $u_c=[\lceil\log(2v)\rceil]_2$.
+The $Y$ part consists of $R_c$ copies per bit. In the $u_c$-bit field take a polynomial
+of degree below $\lfloor v/2\rfloor$. Its first $\lfloor v/4\rfloor$ coefficients are
+uniform coins and the remaining coefficients contain $X\Vert d_i$, with prescribed zero
+padding. Store evaluations at $v$ distinct field elements with $R_c$ copies per bit.
+Thus
+\[
+ H_0=R_c(L+v u_c)=O(\Lambda^{2743}\log\Lambda).
+\]
+At most $\lfloor v/4\rfloor$ symbols have uniform joint law independent of the secret
+by Vandermonde inversion. Any $\lfloor v/2\rfloor$ determine it.
+The decoder checks unanimity, polynomial consistency, all prescribed zeros and the label
+constraints below. It recomputes keys from the recovered triples.
+A sparse reading in the proof may interpolate a subset without checking consistency.
+It agrees on valid records.
+
+An internal group consists of $m$ blocks of $b$ qubits. For the following three layers set
+\[
+\begin{aligned}
+ u&=[\Lambda]_2, & q&=2^u, & l&=\Lambda^{102}, & t_1&=\Lambda^2,\\
+ b&=lu, & a&=mb, & m&=\Lambda^{207}, & t_2&=\Lambda^{107},\\
+ G&=\lfloor(B-H_0)/a\rfloor, && && & t_3&=\Lambda^{3480}.
+\end{aligned}
+\]
+There are $G=\Theta(\Lambda^{3590})$ groups per packet.
+Eventually $q\ge\max(G,m,l)$. The three applications of Section~\ref{sec:css} are in this
+order.
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Encoding & Length & Checks per component & Parallel instances\\
+\midrule
+Across groups & $G$ & $t_3$ & $(m-2t_2)(l-2t_1)$\\
+Within a group & $m$ & $t_2$ & $l-2t_1$\\
+Within a block & $l$ & $t_1$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+After the inner encoding apply the scalings of~\eqref{eq:shear} and a Pauli pad on every
+block. The first $\Lambda^{417}w$ bits of $Z$, $w=[\Lambda^{105}]_2$, are coefficients
+of a single polynomial of degree below $\Lambda^{417}$ over the $w$-bit field.
+Evaluate at the distinct block indices in the packet and take $b$ bits for the scalings
+and $2b$ for the pad. Eventually $3b\le w$, $\Lambda^{417}w\le h$ and $Gm\le2^w$.
+With an ideal key, any $\Lambda^{417}$ blocks have independent uniform coins.
+The leftover packet wires are fixed physical filler.
+Here and below the receiver discards such filler without testing it.
+An internal group check is the projection onto the translated, scaled image of its middle
+and inner encoders. It is dominated by all its inner block checks.
+Decoding on the success branch takes nested partial inverses, including that of the code
+across groups.
+
+The number of logical qubits per packet before reserving the final checks is
+\[
+ K_0=(G-2t_3)(m-2t_2)(l-2t_1)u = B(1-O(1/\lambda)).
+\]
+
+The binary fields for the packet codes, the extractor and the outer codes use power-of-two
+degrees. The auxiliary bias field in Section~\ref{sec:graph} has its own construction
+and its degree need not be dyadic. For a tower doubling adjoin a root of $x^2+x+c$ for
+a trace-one element $c$ found by testing a basis. The trace polynomial is nonzero of degree
+below the field size. The image of $x^2+x$ is exactly the trace-zero space by counting.
+This proves the construction and its polynomial cost.
+CSS encoders use Hadamards and reversible binary linear maps.
+
+\subsection{Equality checks from an affine group action}\label{sec:graph}
+
+Ordinary vertex expansion can coexist with a nontrivial permutation that preserves every
+edge color. We need to count both internal edges and the edges preserved by a proposed
+reassignment. The second count is an edge count on ordered distinct pairs.
+We construct one list of permutations for both counts using $\ASL(3,\mathbb F_p)=\mathbb F_p^3\rtimes\mathrm{SL}_3(\mathbb F_p)$.
+
+\paragraph{A common spectral gap.}
+
+Take a prime $p$ between $\lceil N^{1/3}\rceil$ and $8\lceil N^{1/3}\rceil$ for large
+$N$, by scanning and trial division. For existence the product of primes up to integer
+$m$ is at most $4^{2m}$ by splitting at $\lceil m/2\rceil$ and bounding the upper part
+by $\binom{m}{\lfloor m/2\rfloor}\le2^m$ inductively.
+If $(m,8m]$ has no prime, then $\binom{8m}{4m}\le 4^{2m}(8m)^{\sqrt{8m}}$ since each prime
+contributes at most one power per level by the factorial formula.
+This contradicts $2^{8m}/(8m+1)$ eventually.
+
+Use $\mathcal V=\mathbb F_p^3$, $Q=p^3$, so $N\le Q\le4096N$.
+Identify the real packets with the first $N$ vertices.
+The following elementary gap proof is included for both actions.
+Take the 6 unit translations and the 12 signed elementary shears $I\pm e_{ij}$ for $i\ne j$,
+and pad by identities to 64. The average is a positive self-adjoint contraction.
+On either centered space its norm is at most $1-2^{-80}$.
+
+Indeed suppose a unit vector moves by at most $e$ under each generator.
+For an abelian subgroup of two coordinate translations, or of two elementary entries in
+the same column outside its diagonal, decompose the vector under the characters of $\mathbb F_p^2$.
+Write their squared masses as a probability on $(x,y)$ with coordinates the signed residues
+divided by $p$. Both coordinate shears and their inverses on this dual plane come from
+conjugating by generators (use the two affected rows).
+The probability outside $|x|,|y|\le 1/32$ is at most $512e^2$, by the two displacement
+squares and $|1-\exp(2\pi i x)|\ge4|x|$. A shear to the power $j$ changes the mass of
+any set by at most $2|j|e$ by projecting the two vectors.
+
+Split the nonzero points into $|x|\ge |y|$ and its complement.
+On the small square, the three images of the first part under $y\mapsto y+jx$, $j=3,6,9$,
+are disjoint in the second part by the intervals for $y/x$, with no wraparound.
+Interchanging coordinates gives the reverse assertion for the strict part.
+Adding the inequalities gives $3(m_0-512e^2)\le m_0+72e$ for total nonzero mass $m_0$.
+Hence $m_0\le1000e$ for $e\le1$. Every element of the subgroup moves the vector by at
+most $2\sqrt{1000e}$.
+
+Every element of the affine special linear group is a product of fewer than 50 arbitrary
+such translations and transvections. Eliminate by row addition, adding a lower row to
+make a zero pivot nonzero, and clear above the pivots.
+A diagonal pair $(a,a^{-1})$ costs six transvections since
+$E_{12}(a)E_{21}(-1/a)E_{12}(a)$ has rows $(0,a),(-1/a,0)$ and one can multiply by the
+corresponding matrix at $-1$. Two pairs suffice for the diagonal.
+The affine group is transitive on distinct ordered pairs by completing nonzero differences
+to bases of equal determinant. On centered vectors its group average is zero.
+A unit vector with Rayleigh quotient greater than $1-2^{-80}$ would have $e\le\sqrt{128\cdot2^{-80}}<2^{-36}$
+and be within $100\sqrt{1000e}<1$ of its average, a contradiction.
+
+\paragraph{Reducing the centered norm.}
+
+Use a fixed power of this list, of length $2^{83}$ in generators, so the centered norm
+is below $2^{-4}$. The size of this fixed list is enormous but independent of all parameters.
+To obtain a list $(\pi_j)_{1\le j\le J}$ of centered norm at most $2^{-b}$ for $b=\lceil305\log\Lambda\rceil$
+and $J\le\Lambda^{1300}$ eventually, proceed as follows.
+
+\begin{itemize}
+\item For desired $b>4$ recursively obtain norm $2^{-a}$ with $a=\lceil(b+1)/2\rceil$.
+A list of size $2^l$ has binary indices. Average the products $\pi_{x+z}\pi_x$ over a
+uniform index $x$ and a step $z$ from a fixed small-bias list of bias $2^{-b-1}$.
+In the $f$-bit field with $f=b+1+\lceil\log(l+1)\rceil$ use independent uniform $u,v$
+and the first $l$ bits in the concatenation of $v u^j$, $1\le j\le\lceil l/f\rceil$.
+A nonzero binary character is a trace of a nonzero polynomial times $v$.
+The root bound gives the bias. For this auxiliary field one may find an irreducible polynomial
+by enumeration and trial division in $2^{O(f)}$ time.
+For existence, the roots of $x^{2^f}-x$ form a field of size $2^f$ in a splitting field,
+and proper subfields together contain fewer elements by summing $2^i$ through $\lfloor f/2\rfloor$.
+\item On either centered space the new norm is at most $2^{-2a}+2^{-b-1}$.
+Indeed lift a vector to the uniform index, apply the diagonal permutations, the convolution
+on indices, then diagonal permutations and average the index.
+Replacing convolution by uniform projection gives the square of the old average.
+Its cost is bounded by the bias by binary character diagonalization.
+\item The index length increases by $2f$. Summing the recurrence gives $l\le4b+O((1+\log b)^2)+O(1)$.
+In detail, the indices along the recursion decrease in target exponents as $b/2^j+O(1)$,
+and the length at each level is $O((1+b)^2)$ by induction with a sufficiently large absolute
+constant. Thus the logarithmic overhead per level is $O(1+\log b)$.
+This proves the asserted eventual polynomial bound.
+Finite size exceptions may be detected before enumerating a list by computing its index
+length. The power list can also be indexed by words.
+\end{itemize}
+
+\paragraph{Labels.}
+
+At each directed edge $(v,j)$ from $v$ to $\pi_j v$ take an independent uniform $\Lambda$-bit
+word. A packet label contains all outgoing and incoming words, in index order.
+Keep the slots to or from virtual vertices but check equality only for real-to-real edges.
+Leftover label bits are zero. There is room because $2J\Lambda\le L$.
+Each real edge contributes one comparison of its two slots.
+A slot touching a virtual vertex has no comparison.
+The high degree is a constant in $n$ at fixed gap.
+The use of $d_i$ inside the fingerprint means that a star requires copying the \emph{entire label}.
+
+\begin{lemma}[Copies at other packets]\label{lem:copy} Let each $i$ have a fixed list
+of at most $\Lambda^{3910}$ candidate destinations different from $i$.
+Define $A$ on a valid returned header to be the set of sources $i$ whose triple $(X_i,Y_i,d_i)$
+reappears at some listed destination. Write $\alpha_0=\Lambda^{-301}$.
+Over the initial coins, the probability that there exists any valid return with $|A|>\alpha_0 N$
+is at most
+\begin{equation}\label{eq:copies}
+                       2^{-\Omega(\alpha_0 N\Lambda)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+
+Prescribe $m=\lceil\alpha_0 N\rceil$ sources and their listed destinations.
+There are at most $(e_{\rm nat}N\Lambda^{3910}/m)^m$ choices, with $e_{\rm nat}$ the natural
+base. Fewer than $m/2$ distinct destinations force at least $m/2$ independent equalities
+of $X$ words by grouping sources. Otherwise keep one source at each destination, giving
+a set $S$ of $s\ge m/2$ destinations and an injection $f:S\to\mathcal V$ to the sources,
+with no fixed point.
+
+For any subset of size $s$ in an action of size $q_0$ the number of directed internal
+edges divided by $J$ differs from $s^2/q_0$ by at most $\Lambda^{-305}s$, by centering
+its indicator. Apply this first to $S$, then to the $s$ ordered pairs $(v,f(v))$.
+The second count measures exactly the internal edges for which $f(\pi_jv)=\pi_j f(v)$.
+Consequently at least
+\[
+ J s\left(\frac{s}{Q}-\frac{s}{Q(Q-1)}-2\Lambda^{-305}\right)
+                  \ \ge\ \frac{Js^2}{2Q}
+\]
+internal edges do not have this property. Each forces equality of \emph{different} original
+random words, those with source-index pairs $(f(v),j)$ and $(\pi_j^{-1} f(\pi_j v),j)$.
+Each word occurs at most once in each role by injectivity.
+A graph of these equalities is a union of paths and cycles, allowing parallel edges, so
+at least half the constraints are independent. Also $J\ge \Lambda^{305}/4$ eventually.
+For instance the image of a point under the list has squared norm at least $1/J$ and at
+most $1/Q+\Lambda^{-610}$ by mixing. Thus the cost is at most $2^{-\Omega(m\Lambda)}$
+per choice, absorbing the count.
+\end{proof}
+
+Only the candidate lists must be fixed before sampling.
+The set $A$ can depend on the measured returns. Its dependence on them is the reason for
+the stopping argument in Section~\ref{sec:stop}.
+
+\subsection{Bell links and the global data code}\label{sec:global}
+
+For Bell links use a \emph{fixed} list of constant degree with centered norm at most $1/4$
+on $\mathcal V$, from the fixed power above. Map the $Q$ vertices onto $N$ vertices by
+reduction modulo $N$ in their enumeration, and use all projected directed edges as undirected
+links with multiplicities, discarding loops. The maximum degree $D_0$ is bounded by an
+absolute constant, since each fiber has size at most 4096.
+Every set has at least $\tfrac14\min(|S|,N-|S|)$ crossing links by centering its full
+preimage indicator, using $(1-1/4)|S'|(1-|S'|/Q)$ for the normalized outgoing cut of a
+preimage $S'$. Place $\Lambda^{305}$ fresh Bell pairs per link on distinct coordinates.
+Reserve $D_0\Lambda^{305}$ coordinates per packet, filling unused ones with zeros.
+Write $K=K_0-D_0\Lambda^{305}$ for the remaining number.
+
+We next construct a binary CSS data code on $NK$ coordinates of rate $1-O(1/\lambda)$
+whose logical Paulis can all be represented off \emph{any} $6\alpha N$ packets.
+Let $w=[\nu]_2$.
+
+\begin{enumerate}
+\item If $K\ge\lambda w$, use $\lfloor K/w\rfloor$ parallel length-$N$ codes of Section~\ref{sec:css}
+with $t=\lceil N/\lambda\rceil$ over the $w$-bit field.
+Pad unused coordinates. Then $k=(N-2t)w\lfloor K/w\rfloor$.
+\item Otherwise let $r_b=\lceil w/\lambda\rceil$, $b_b=w+2r_b$, $R=\lfloor NK/b_b\rfloor$.
+Use Section~\ref{sec:css} over the $w$-bit field with length $R$ and $t=\lceil R/\lambda\rceil$.
+Each symbol is further encoded into $b_b$ bits by the binary code below, laying the chunks
+consecutively and padding at the end. Now $k=(R-2t)w$.
+Here $w>K/\lambda=\Omega(\Lambda^{3800})$ and $R\le n<2^w$.
+\end{enumerate}
+
+The binary code starts with $r_b$ fixed zero qubits, $r_b$ plus qubits and $w$ data qubits.
+Apply a binary invertible linear transformation $A$ on basis words.
+Its $X,Z$ transformations are $A,A^{-\mathsf T}$. For a random $A$, a fixed nonzero pure
+$X$ or pure $Z$ of weight at most $b_b/\Lambda^{150}$ commutes with all stabilizers with
+probability at most $2^{-r_b}$ by uniformity of the pulled-back vector.
+The expected count is less than one since
+$2\sum_{j=1}^{\lfloor b_b/\Lambda^{150}\rfloor}\binom{b_b}{j}\le 2( e_{\rm nat}\Lambda^{150})^{b_b/\Lambda^{150}}$
+by the binomial generating function. Choose columns greedily by minimal conditional expectation.
+For a tested physical vector $v$, $A^{-1}v$ is fixed on the known column span and otherwise
+uniform off the corresponding coordinate subspace.
+For $A^{\mathsf T}v$ its known initial bits are fixed and the suffix is uniform over completions
+giving a nonzero word. These statements follow by changes of basis fixing the prescribed
+columns. Enumerating candidates, vectors and completions costs $2^{O(b_b)}=\mathrm{poly}(n)$.
+This gives the strict distance property for both components.
+
+On a set of at most $b_b/\Lambda^{150}$ bits, restrictions of the $X$ stabilizers span
+every $X$ pattern, since otherwise a nonzero $Z$ on the set commutes with them.
+The reverse holds too. Thus any logical Pauli can be cleaned off such a set.
+Given $6\alpha N$ packets, the number of chunks with more touched bits than this is at
+most
+$6\alpha NK\Lambda^{150}/b_b\le 12R/\Lambda^{150}\le t$.
+Clean the outer representative off these chunks, then use the inner cleaning on the rest.
+All representatives preserve the code. Binary CSS codes here use fixed binary-linear choices
+of the logical basis, so pure logical $X$ can always use pure physical $X$ up to phase.
+
+Only the label comparisons and the Bell links have bounded degree at a fixed rate gap.
+We need a global distance property for the quantum data code and make no sparsity assertion
+about its checks.
+
+\subsection{A private sharing of the computation record}\label{sec:transcript}
+
+A direct evaluation of Section~\ref{sec:schedule} may use many sequential rounds.
+Writing the key itself on a public wire would invalidate the comparison in Lemma~\ref{lem:list}.
+Instead we store a linear sharing of the entire computation.
+The decoder can check all its transitions at once, while the small collections of wires
+used in the proof disclose nothing about the computation.
+
+Use a fixed computation transcript of $b_T=\Lambda^{2600}$ bits per packet, including
+the key and zero padding. Record the two fingerprint evaluations by their Horner chains,
+the advice and the honest, unprimed intermediate values of Section~\ref{sec:schedule}.
+Include the Horner chain of \emph{each} evaluation in~\eqref{eq:moment}, in the indicated
+short/long schedule. Use fixed slots for a maximum-size round with inactive slots zero.
+A fingerprint chain costs $O(L+r)$ bits. Each ordinary round uses $O(Mh+T_*s+h)$ bits
+because each of the constantly many evaluations has at most $2M$ coefficients of at most
+$h$ bits or $128T_*$ of $s$ bits. There are $8r$ rounds.
+The largest power needed is $418+1055+1048=2521<2600$.
+The decoder checks every transition from the supplied intermediate values, including initial
+values, bit choices and the final key. From the input triples all those values are uniquely
+determined by induction. Thus on every valid record the key equals the key computed directly
+from the triple.
+
+Use $H_c=N\Lambda^{2700}\le H$ of the reserved bits, and leave the rest fixed padding.
+Construct a full-row-rank binary matrix $A_H$ with $N b_T$ rows and $H_c$ columns, of
+row-space minimum distance at least $H_c/1000$. For example take a Reed--Solomon evaluation
+code of length $\lfloor H_c/(4w)\rfloor$ and dimension half that length rounded down over
+the $w$-bit field, where $w=[\nu]_2$. Its distance follows from the polynomial root bound.
+Encode each output symbol in $4w$ bits by a binary linear map of minimum nonzero weight
+at least $4w/32$. To construct its image basis greedily, at each step avoid the previous
+span plus the ball of radius $\lfloor4w/32\rfloor$.
+Its size is at most $2^w(32e_{\rm nat})^{4w/32}<2^{4w}$.
+Enumeration costs $2^{O(w)}$. Pad with zeros and use the first $N b_T$ independent generator
+rows, possible since $Nb_T/H_c=\Lambda^{-100}$ and $H_c/w$ grows.
+The two distance bounds give the asserted distance.
+
+Store a uniform solution of $A_H x=\mathsf{T}$, with $\mathsf{T}$ the concatenated transcripts,
+by linear elimination. On fewer than $H_c/1000$ specified positions the marginal is exactly
+uniform for \emph{every} assignment of all the preceding encoder coins.
+Indeed a nonuniform affine projection would yield a nonzero parity supported there in
+the row space. The full string is classical with an untouched copy.
+The sharing uses only the private coins of the encoder.
+These $H_c$ outputs are public header ports in the doubled experiment.
+They are measured, multiplied by $A_H$ and checked as above.
+For a local upper bound on squared error, the transcript check can be dropped and the
+key computed from the respective triple on the extended event.
+On actual success that substitution is exact.
+
+The final encoding order is global CSS, fixed Bell links and padding, the three packet
+layers, then keyed scalings and pads, with the classical registers as specified.
+Decoding performs the local checks and nested partial inverses and then projects onto
+the link pairs, logical padding and global data code, returning the inverse on success.
+All failures merge into the same dephased flag. The decoder checks the logical padding,
+the initialized code and link ancillas and the prescribed zeros inside checked records.
+It ignores the unused physical filler, which still counts toward $n$.
+Exact correctness holds on each sample. Both dimension formulas give
+\begin{equation}\label{eq:rate}
+ \frac{k}{n}=\frac{NB}{n}\frac{K_0}{B}\frac{K}{K_0}
+             \frac{k}{NK}=1-O(\Lambda^{-100}),
+ \qquad n-k=\Theta(n/\lambda).
+\end{equation}
+For the last statement the reserved $H$ alone gives the lower bound.
+The field, size, rank and rate tests can be made by integer arithmetic.
+In particular at small inputs one can use the zero-payload convention before constructing
+any excessively large fixed list.
+
+\section{Separating the local comparisons}\label{sec:sparse}
+
+Fix the circuit and its wiring. Suppose the header at packet $i$ changes.
+To show that the input can be recovered in the environment, we will test every output
+block that a chosen group can reach. These blocks can belong to other packets.
+We first arrange to learn their returned keys using a small part of the input.
+All choices of supports in this section depend only on the wiring.
+
+All classical encoder samples and all header outcomes (including the shared transcript
+bits) have untouched orthogonal records in an environment.
+Consider the real contraction $W$ from the $N$ arbitrary packet logical registers to the
+corresponding decoded packet registers and this enlarged environment.
+It includes \emph{all} packet checks but precedes the global Bell, padding and data checks
+of Section~\ref{sec:global}. We use the same letter $W$ for the map with an additional
+unitary on the environment. In a valid branch put $s_i=1$ when the three entries of the
+triple at position $i$ are unchanged, and $s_i=0$ otherwise.
+Equality ignores the polynomial-sharing coins. These flags are proof variables.
+Each measured header has an untouched record even if the key happens to agree.
+
+Fix an internal group $j$ in packet $i$, with physical input $A_j$.
+Let $J_j$ be all whole physical output blocks met by its forward neighborhoods, in \emph{any}
+packet. For the unchanged comparison retain the actual output group $j$.
+For the changed comparison retain $J_j$ and the recovered group $\widehat A_j$ in the
+doubled network. The latter comparison needs the returned key of packet $i$ and those
+of the owners of $J_j$. Their number is at most $1+Ca\le T_*$ eventually.
+
+\subsection{One sparse reading for all packets}\label{sec:transversal}
+
+We select one output qubit in each repetition class of every packet, once for the entire
+proof. The sparse reading uses no separate transcript outputs.
+We require disjoint backward supports including gate locations and no reuse of any payload
+input group across choices. Two ports conflict if they violate either condition.
+A candidate port conflicts with at most $Ca$ others by reverse incidence, including completion
+of an input group. Choose independently uniformly in the classes.
+A specified conflicting pair from distinct classes has probability $R_c^{-2}$ and shares
+a class with at most $2R_c Ca$ other pairs. Since $Ca=O(\Lambda^{311})$, the desired choice
+exists by the local lemma.
+
+Indeed, if each event has probability at most $x(1-x)^b$ and is independent of the collection
+outside its at most $b$ neighbors and itself, induction bounds its probability conditioned
+on avoiding any other events by $x$. First condition on nonneighbors, then divide by the
+probability of avoiding the at most $b$ remaining neighbors, bounded below by $(1-x)^b$
+by the shorter inductions. Multiplying the conditional complements gives positive avoidance
+probability. Use $x=1/(b+1)$ for the indicated degree bound.
+The choices are for the proof alone.
+
+The entire sparse reading has $L+v u_c$ ports per packet.
+A canonical interpolation on the first $\lfloor v/2\rfloor$ symbols defines a triple even
+on invalid outcomes. In a local comparison at $i$ read all selected $Y$ bits of the required
+owners. For their left words discard any symbol with a selected backward support meeting
+a $Y$ input of packet $i$. Interpolate on any $\lfloor v/2\rfloor$ remaining symbols.
+This is possible because
+\begin{equation}\label{eq:sparse}
+ C R_c L < v/4,\qquad C T_* L < \lfloor v/4\rfloor.
+\end{equation}
+The exponents on the left are $2425,2424$. The first bound counts even across all output
+packets by reverse incidence. The second means the $Y$ readings see only a private subset
+of input polynomial symbols in $i$. The different interpolations all agree on valid outcomes.
+
+\subsection{Excluded groups and the conflict graph}\label{sec:conflict}
+
+Call a group bad if its forward support hits a header output, either local experiment
+(including the input group itself) meets a header input or intersects a backward support
+of a header output, or any payload input group used in either experiment also feeds a
+header output. Use the enlarged neighborhoods for all tests.
+Unused physical outputs are discarded. At most
+\[
+                       C (N H_0+H_c) a b
+\]
+groups are bad. To see the count, from a header port traverse its support, optionally
+complete a payload input group ($a$), traverse to a retained output block and complete
+it ($b$), then go back to an input qubit of the candidate group.
+This qubit \emph{determines} its group. A recovered output in the inverse network already
+has a group index. An unchanged group is determined by any of its output qubits.
+These routes and the shorter direct intersections need no second input group completion.
+Each route uses fewer than ten elementary ball traversals.
+In particular the bound also covers the actual and dummy copies of a location.
+Mark packets with more than $t_3$ bad groups exceptional, with set $E$.
+Since $2700<2743$, $2743+1+310+103=3157$ and $t_3=\Lambda^{3480}$,
+\[
+                    |E|\le N/\Lambda^{310}
+\]
+eventually. In each nonexceptional packet all logical Paulis can avoid the bad groups by~\eqref{eq:erasure}.
+
+For each packet $i$ let $O_i$ consist of itself and all owners of output blocks hit by
+any of its forward payload supports, without using sampled outcomes.
+Its out-degree and reverse degree are at most $1+CB\le\Lambda^{3910}$.
+These are the candidate lists for~\eqref{eq:copies} after deleting self.
+Build a conflict graph on packets as follows.
+
+\begin{itemize}
+\item Use the union $U_i$ of the payload experiments at good groups in $i$, with their
+ordinary and dummy supports, as well as all input ports of $i$ as a separate reserved
+set $I_i$. The payload union has size and reverse incidence $O(CBb)$, an overestimate
+allowing one block completion. For reverse incidence one traverses from a location to
+a possible hit block, completes it, and traverses back to an input whose owner determines
+$i$. The unchanged and recovered paths are shorter.
+\item Reserve also the selected sparse header supports of all owners in $O_i$, denoted
+$H_i$. Different sparse ports have disjoint supports.
+All $U_i$ avoid all sparse supports by exclusion. Join packets for intersections among
+$U_i,I_i,H_i$ and the corresponding sets at the other packet.
+Dummy and saved ports of an output can be counted together.
+\end{itemize}
+
+For $H_i,H_j$ an intersection requires a common owner, so costs at most $(1+CB)^2$ neighbors.
+For $I_i,H_j$ there are at most $CB$ incident sparse ports, each with at most $1+CB$ users.
+In reverse, $H_i$ sees at most $(1+CB)(L+v u_c) C$ input packets.
+All other nonempty products are bounded by $O((CBb)^2)$ using the deliberately coarse
+union count above. We can therefore take the closed-neighborhood bound
+\begin{equation}\label{eq:conflict}
+                       \Delta=\Lambda^{8100}.
+\end{equation}
+
+Denote this graph by $\Gamma$. The comparisons at nonadjacent vertices use disjoint ordinary
+ports and commuting algebras, even when their joint state is entangled.
+Reserve in addition as exceptional any packet having more than $t_3/2$ input groups seen
+by the full simultaneous sparse reading. The extra count is at most $2CN(L+v u_c)/t_3$.
+We still have $|E|\le N/\Lambda^{310}$ eventually.
+No graph or transversal depends on the outcomes. They serve only in the proof.
+
+\subsection{How large a quantum input must the list test see?}\label{sec:choi}
+
+Call a group good if it is not bad. Fix one good group $j$ of $i$.
+Keep its entire $A_j$ and \emph{only the physical input ports used} in its own packet
+by the payload experiment, including the doubled pass when needed.
+This has at most $Cab$ bits and meets at most $Cab$ blocks, with a harmless constant covered
+by the radius allowance. The sparse reading for the at most $T_*$ relevant packets uses
+at most $CT_*(L+vu_c)$ further ports. The total number of input groups in $i$ needed for
+the two reductions is less than $t_3$ since the two counts have powers $414$ and $2743$
+of $\Lambda$, both below $3480$ even with logarithmic factors.
+They are disjoint between reading and experiment by exclusion.
+
+At the input to the middle encoders these groups have jointly tracial product marginal
+independent of all other packets and the reference by~\eqref{eq:erasure}.
+The same marginal is obtained after any product of group Pauli translations.
+In a cross term with an action on $j$ multiply the reduction on the appropriate side.
+Each sampled header port uses at most $C\le t_1$ bits from a given group and no second
+sampled port uses that group. By~\eqref{eq:erasure} inside the inner blocks these pieces
+are exactly tracial for \emph{every} key. The other payload pieces may depend on the key.
+For the Choi comparison they are obtained by applying the middle and inner encoders to
+the tracial groups and tracing off unobserved parts first.
+No dimension for those traced-off parts is needed.
+
+Condition on the graph labels and on the independent samples of other packets.
+Their physical inputs can be arbitrary jointly with prior resources since the above small
+reductions factor. All linear-sharing inputs seen in such a local test, even in the union
+of
+\[
+                    m_*=\lfloor N/\Lambda^{8430}\rfloor
+\]
+tests, are independently uniform and independent of every sample, since $m_* C(ab+T_*(L+vu_c))<H_c/1000$.
+In particular this conclusion is used only for sparse subcollections.
+Indeed the exponent per $N$ on the left is at most $2743-8430$ up to logarithmic factors,
+compared with $2700$ on the right. These inputs and unselected physical ports can be supplied
+as prior registers at their respective locations. They require no disclosure of whole
+foreign groups.
+
+The polynomial symbols from $i$ visible to the $Y$ selections are independent of $X,Y,d_i$.
+Generate them as common randomness, with Alice completing the polynomial conditionally.
+The $X$ selections including the labels see no input $Y$ of $i$.
+Thus Alice can supply the left words and labels, Bob the right words, and Bob can be given
+the separate payload experiment with the above free input.
+Cancellation of unused gates on products of output observables proves the statement as
+a joint channel, including the saved outputs and recovered ports.
+The setup uses only commuting algebras.
+
+On $s_i=0$ and $i\notin A$ there are \emph{no stars} for $i$ and the owners of $J_j$.
+Keep this no-star predicate just on that list in the extended sparse event.
+Feed the free input halves of normalized Bell pairs with the partners retained at Bob.
+By~\eqref{eq:list}, the original key is uniform independent of the returned keys and retained
+normalized Choi register up to full subnormalized norm $2^{-\Omega(r)}$.
+Here the compared marginal is obtained by summing away the old key label, and the old
+samples and circuit still realize it. A fresh key controls preparation of the free input
+and recovery, while the returned keys control the saved projections.
+For a normalized Choi matrix $J$ the action on $M_0$ is $d_{\rm in}\operatorname{Tr}_{\rm ref}[(M_0^{\mathsf T}\otimes I)J]$.
+In each of the four terms of a squared contraction difference, the input operator is the
+reduction of $B_1\rho B_2^*$ with $\|B_1\|,\|B_2\|\le1$.
+Its trace norm is at most one by applying Hilbert--Schmidt Cauchy--Schwarz to the two
+factors containing $\sqrt\rho$. The test norm is also at most one.
+This costs
+\begin{equation}\label{eq:choi}
+                4d_{\rm in}\,2^{-\Omega(r)}=2^{-\Omega(r)},\qquad
+ \log d_{\rm in}\le Cab=O(\Lambda^{414})=o(r).
+\end{equation}
+At $s_i=1$ one uses the original key also for the output, then forgets all header restrictions.
+Only its marginal uniformity is needed. No estimate divides by an acceptance probability.
+
+\section{Recovering a group in the environment}\label{sec:bell}
+
+A single physical input qubit reaches only a small part of each output block.
+On a block that passes its check, the compression of an observable on that part is its
+normalized partial trace. We compare this compression with the observable obtained by
+inserting fresh dummies. The comparison will be useful even when the joint probability
+of passing is very small.
+
+Insert normalized Bell pairs between the physical input qubits of $A_j$ and references
+$R_v$. Other inputs are independent of these pairs.
+Fix the original classical samples and a sparse header outcome on the changed branch,
+with its list of returned keys. Let $\psi$ be the unnormalized vector after this header
+projection, with dummy purifications appended. For a Hermitian one-qubit Pauli $p$ at
+position $v$ write
+\[
+ L=U p_v U^*,\qquad \widetilde L=U_{\rm dum}p_v U_{\rm dum}^*,
+ \qquad L\psi=p_{R_v}^{\mathsf T}\psi.
+\]
+The last equality holds because the header projection commutes with $L$ for a good group.
+The tilde replaces all public output ports by the dummies on the same discarded system,
+so it is the pullback of the recovered Pauli.
+
+Let $D_v$ be the set of actual public wires in the forward neighborhood, all payload,
+and $\Pi_v$ the product of the corresponding \emph{whole block} checks at their own returned
+keys. The product can be empty. Each block is met in at most $C\le t_1$ qubits.
+Equation~\eqref{eq:erasure} gives, with $\bar L$ the normalized partial trace over $D_v$,
+\[
+ \Pi_v L\Pi_v=\Pi_v\bar L .
+\]
+Put $\chi=\Pi_v\psi$ and $e=\|(I-\Pi_v)\psi\|$. Subtracting the Bell relation gives
+\[
+ \|(\bar L-p_{R_v}^{\mathsf T})\chi\|\le e,\qquad
+ \|(I-\Pi_v)L\chi\|\le 2e .
+\]
+The dummy expectation of $\widetilde L$ is $\bar L$. Since $L^2=I$,
+\[
+ \|(\widetilde L-\bar L)\chi\|^2
+ =\langle\chi,(I-\bar L^2)\chi\rangle
+ =\|(I-\Pi_v)L\chi\|^2 .
+\]
+The centered vector is orthogonal to $(\bar L-p_{R_v}^{\mathsf T})\chi$ by freshness of
+these dummies. For the failure projector $F_v$ of the Bell test on $R_v$ and the recovered
+qubit we obtain
+\begin{equation}\label{eq:bell}
+ \|F_v\chi\|^2=\tfrac18\sum_p
+ \|(\widetilde L-p_{R_v}^{\mathsf T})\chi\|^2
+ \le(15/8)e^2,\qquad
+ \|\Pi_v(I+F_v/4)^{1/2}\psi\|^2\le\|\psi\|^2 .
+\end{equation}
+Only the three nonidentity Paulis contribute since the Bell projector is $\frac14\sum_p p_{R_v}^{\mathsf T}\widetilde L$.
+All the $F_v$ commute with each other and with saved outputs, since one conjugation by
+the same inverse circuit defines all recovered qubits.
+
+Within $A_j$ color the inputs so that forward supports, including discarded supports,
+and whole output blocks are pairwise disjoint in each color.
+Greedy coloring needs $K_{\rm col}\le Cb$ colors by reverse incidence.
+Iterate~\eqref{eq:bell} within a color. Each prior factor commutes with the next Bell
+relation and leaves its dummy pairs fresh. The product of all saved block checks $\Pi_J$
+is smaller than the product used within the color.
+Thus for each color $I_0$ the expectation of $\Pi_J(5/4)^{\sum_{v\in I_0}F_v}$ is at most
+$\|\psi\|^2$. The commuting spectral calculus and a union bound give
+\begin{equation}\label{eq:tail}
+ \Pr_{\rm sub}\{\Pi_J\text{ passes},\ \sum_{v\in A_j} F_v\ge z\}
+ \le K_{\rm col}(5/4)^{-z/K_{\rm col}}\|\psi\|^2 .
+\end{equation}
+This is uniform in the entire key list. At $z=\lfloor t_2/2\rfloor+1$ the factor is $2^{-\Omega(\Lambda^3)}$.
+Summing the right side over the sampled outcomes and averaging over old samples uses only
+total mass at most one.
+
+\section{Multiplying local error estimates}\label{sec:effects}
+
+The local experiments can share entangled advice. To multiply their error bounds, we will
+integrate the square of each difference to obtain a positive operator bounded by a scalar
+times the identity. These operators commute on a separated set of packets.
+This gives a product estimate without any independence hypothesis on the state.
+
+For $s_i=1$ the comparison sends each packet logical Pauli to that decoded packet.
+For $s_i=0$ it sends it to a logical packet in the environment.
+To define the latter, run \emph{one} inverse pass as in Section~\ref{sec:gates}, undo
+the original pads, scalings and inner encoders, and perform the coherent middle recovery
+of Section~\ref{sec:css} on each recovered group. The remaining registers, including syndromes,
+stay in the environment. Conjugate the action on the recovered group registers back through
+this unitary, including its initialized workspace.
+
+For the across-group CSS code in each nonexceptional packet, choose one Pauli representation
+cleaned off the excluded groups. This can be chosen multiplicatively on the whole logical
+matrix algebra. In detail, choose physical Pauli representatives for the logical $X$ and
+$Z$ generators, cancelling the excluded coordinates by check rows.
+They have the prescribed commutators because their actions on the code have those commutators
+and physical Pauli commutators are scalar. Choose Hermitian phases giving the exact logical
+actions and extend by products and linearity. The resulting representation is unital and
+is unitarily equivalent to a logical factor tensored with identity.
+The different environmental packet factors commute and are simultaneous tensor factors,
+by the same unitary recovery and disjoint recovered registers.
+Indeed, matrix units identify all the diagonal ranges with one common multiplicity space.
+This splits off finite matrix factors only.
+
+For $i\notin E$, let $T_i(P)$ be the corresponding output or environmental Pauli controlled
+by the orthogonally recorded $s_i$. The controls are preserved.
+For maps from all packet inputs into the decoded packet and environment space define commuting
+projections and their complements
+\begin{equation}\label{eq:twirl}
+ \mathcal P_i W=\mathbb E_{P}T_i(P)^* WP_i,\qquad
+ \mathcal D_i=1-\mathcal P_i,
+\end{equation}
+where $P_i$ is a logical Pauli on packet $i$. Phases cancel in the average.
+Each $\mathcal P_i$ is a contraction in operator norm.
+Its range consists of the exact intertwiners $T_i(P)W=WP_i$ for all $P$, by invariance
+of the average. Distinct packet operations commute also on a superposition of flags.
+
+For a set $S$, let $R_S$ be the orthogonal record projection onto $S\cap A=\varnothing$.
+All record projections below commute with~\eqref{eq:twirl}, including its left actions.
+Define $A$ on invalid records by the canonical sparse interpolation when needed, keeping
+complete samples.
+
+\begin{lemma}[Simultaneous comparison]\label{lem:effects} For an independent $S$ of nonexceptional
+vertices with $|S|\le m_*$,
+\begin{equation}\label{eq:product}
+ \left\|R_S\left(\prod_{i\in S}\mathcal D_i\right)W\right\|_{\rm op}
+ \le \eta^{|S|},\qquad \eta\le 2^{-\Omega(\Lambda^3)} .
+\end{equation}
+This holds on arbitrary, possibly entangled, packet inputs before imposing the global code. \end{lemma}
+
+The proof takes the rest of this section. Section~\ref{sec:stop} will allow earlier projections
+to depend on the returns.
+
+\subsection{One group in the square of a difference}\label{sec:single}
+
+First fix the selected flag and one group Pauli $Q$.
+Compare acting on the indicated output or recovered group with acting on its input before
+the middle and inner encodings. Write $V$ for the group isometry without its Pauli pad
+$R$, and $D_0$ for the partial inverse without the pad in the unchanged case or the unitary
+recovery without the pad in the changed case. First restrict the intervening operation
+to the causal light cones of the retained outputs, including the saved checks and the
+inverse pass when applicable. Take its local dilation there, keeping the incident input
+legs inside the Kraus operators. For fixed ancillary state, matrix elements in the discarded
+legs give Kraus operators $N_f$ between the tested group ports.
+Gates outside the cones have cancelled before taking these matrix elements.
+On spectator wires one tensors with the identity. This is a Kraus description of a reduced
+finite-port suboperation. No tensor decomposition of the shared algebra is involved.
+Its squared comparison on a purification $\phi$ has terms of the form
+\begin{equation}\label{eq:square}
+ \sum_f\|(T D_0 R^*N_f R V-D_0 R^*N_f R VQ)\phi\|^2 .
+\end{equation}
+The left $T$ acts on the resulting logical group. When $N_f$ is independent of $R$, averaging gives
+\[
+ \sum_P w_P\|(T D_0P V-D_0P VQ)\phi\|^2,\qquad
+ w_P=\sum_f|c_{fP}|^2,\quad N_f=\sum_P c_{fP}P .
+\]
+Indeed the cross characters vanish. The $w_P$ are precisely the subprobabilities of the
+Bell words on a normalized Bell input, of total mass at most one across the instrument.
+This is an identity for the squared difference, including its interference term.
+The real environment is never measured in a Pauli basis.
+
+\paragraph{Unchanged header.} Extend $Q$ at the output by its action on the translated
+group code and identity on its complement. It commutes with the group check.
+Drop every check except that group check, and extend to all header outcomes using the
+original key. Each added squared error is nonnegative.
+The group experiment has no header inputs from $i$.
+By~\eqref{eq:choi} use an independent uniform key.
+The other touched parts of groups in $i$ involved in this experiment are averaged to normalized
+identity by their pads. The number of blocks is within $\Lambda^{417}$, so the remaining
+operation in~\eqref{eq:square} is independent of the group's pad and scalings.
+The identity term gives zero. For any other Pauli choose a nonidentity block.
+Rejection there kills both terms, and~\eqref{eq:shear} bounds the chance of passing.
+The squared error is bounded by
+\[
+ \delta_1^2=4q^{-t_1/2}+2^{-\Omega(r)} .
+\]
+
+\paragraph{Changed header.} The indicated action is on the environment.
+It commutes with all public checks. Retain only $\Pi_J$ and extend the header test to
+the sparse reading, requiring change of the original triple at $i$ and absence of stars
+for the retained list. All added squared errors are nonnegative.
+The recovered action uses the original key. The retained checks need all the keys of the
+owners of $J_j$, which were included in~\eqref{eq:choi}.
+In the independent-key comparison of that equation, average the other touched parts of
+groups in $i$ as before. The operation from $A_j$ to $\widehat A_j$ includes the saved
+checks and the sampled header event, both independent of the fresh key.
+In~\eqref{eq:square} the scalings are in $V,D_0$. The weights of physical Paulis of weight
+at least $\lfloor t_2/2\rfloor+1$ have total mass bounded by~\eqref{eq:tail}.
+
+On the independent side of~\eqref{eq:choi}, restore the old samples, insert Bell halves
+on the free $A_j$, use the tracial inputs just obtained on the other touched parts, and
+restore the original circuit. No other input of $i$ is needed except the sampled header
+inputs and their tracial pieces. The restored extension has the same local channel by
+cancellation. The Bell relation holds before the saved block checks for every sampled
+outcome. This verifies the hypothesis of~\eqref{eq:tail}.
+
+Each remaining Pauli affects at most $\lfloor t_2/2\rfloor$ middle rows after the inner
+inverses. The coherent recovery gives the original logical state and the same spare vector
+with or without $Q$, so its comparison vanishes. Consequently
+\[
+ \delta_0^2=4K_{\rm col}(5/4)^{-(\lfloor t_2/2\rfloor+1)/K_{\rm col}}
+                 +2^{-\Omega(r)} .
+\]
+\paragraph{Uniformity over the prior.} Both estimates hold for \emph{every} joint state
+on the other touched input ports and the commuting resources independent of the local
+samples and the prescribed tracial group reduction.
+Those other ports can be included in the prior state of the sparse simulation.
+The estimates~\eqref{eq:list}, \eqref{eq:shear}, \eqref{eq:bell} and~\eqref{eq:tail} hold
+uniformly in that state. The local squared comparison defines a positive effect on those
+ports and resources after integrating over the local samples and prescribed inputs.
+Its bound as an operator is $0\le H_j\le\delta_{s_i}^2 I$, by testing all vector states.
+Fresh intrinsic workspace and dummy states are integrated out too.
+
+\subsection{Telescoping before projecting}\label{sec:multiply}
+
+Expand a factor $1- T_i(P)^*(\cdot)P_i$ as a unitary times the difference of left and
+right actions. At the input lift $P_i$ to its cleaned product $Q=\prod_j Q_j$ across groups.
+On an unchanged output, if $V_3$ is the across-group encoder, then $V_3^*Q=P_i V_3^*$
+on the whole space since $Q$ preserves the code and its orthogonal complement.
+On a changed output the lifted action is precisely the one chosen in the environment.
+Thus the packet difference telescopes before the across-group partial inverse.
+For group-level contraction $K'$ the identity is
+\[
+ (\prod_j T_j)K'-K'(\prod_j Q_j)
+ =\sum_j(\prod_{u<j}T_u)(T_jK'-K'Q_j)(\prod_{u>j}Q_u).
+\]
+A bad group contributes zero because its representative is the identity.
+After fixing the flags just on $S$, telescope once per selected packet.
+There are at most $G^{|S|}$ summands, each with one simultaneous group difference per
+selected packet. The extra output unitaries can be pulled to the left of these differences
+and removed in norm, and the extra input Paulis are fixed translations.
+In particular the across-group output projections can be dropped \emph{after} the lifting.
+These steps follow by expansion of left and right multiplications, which commute across
+packets.
+
+For a fixed such summand, drop the transcript consistency check and the remaining checks
+except the respective retained group or block checks as in Section~\ref{sec:single}.
+This is done on the vector of mixed differences, before expanding its squared norm.
+On valid outcomes the retained projections dominate the actual ones and each indicated
+action commutes with the needed success tests. The unchanged action is extended on the
+physical output group as above. The changed one acts only on the discarded system and
+its recovery workspace. In particular, the public transcript outputs were already saved
+before inversion and commute with it. The selected supports are disjoint, so none uses
+the retained check of a different selected packet.
+Extend to the sparse events or drop the unchanged conditions, keeping orthogonal records.
+This also adds only nonnegative squared norms. All unselected outcomes may now be traced
+out.
+
+Here is an explicit way to evaluate the resulting square.
+For each selected packet the two arms are its tested output action and its input action,
+with signs $+,-$. Expanding bra and ket locally gives four terms.
+Pull back their local output tests through the saved-output and inverse network.
+Products pull back to products, with disjoint ordinary ports and commuting resource algebras
+by~\eqref{eq:conflict}. Input actions multiply the group reduction on the corresponding
+left and right. By~\eqref{eq:erasure} the needed small reductions in each selected packet
+are tracial and independent of the rest, \emph{jointly}, since the across-group encoders
+are separate isometries. This remains true for the translated inputs used in the telescoping.
+
+Fix the entire graph label assignment and the independent samples outside $S$.
+The small number of linear-sharing positions still used can now be supplied as independent
+coins by Section~\ref{sec:transcript}. The remaining joint state $\omega$ includes arbitrary
+unselected physical inputs and shared resources. Samples of a selected packet do not enter
+the support of any other selected comparison. Average the four terms per packet over its
+own samples, contract its own tracial inputs and fresh dummy pairs, and sum the two signs
+on each side. The square is exactly
+\[
+ \omega\left(\prod_{i\in S}H_{j(i)}\right)
+ \le\prod_{i\in S}\delta_{s_i}^2 .
+\]
+The product contains the actual positive effects of the enlarged experiments.
+The hybrid key estimates were used only to bound the individual operator norms.
+Adding a list of absolute hybrid errors to a joint probability would lose this bound.
+The inequality follows from positivity and commutation and does not factor the state.
+
+Take vector norms and sum the telescoping terms. Accounting even by triangle inequality
+for $2^{|S|}$ selected flag patterns and averaging the fixed Paulis gives~\eqref{eq:product}
+with $\eta=2G\max(\delta_0,\delta_1)$. The polynomial $G$ is absorbed since $ut_1/2=\Omega(\Lambda^3)$
+and $t_2/K_{\rm col}=\Omega(\Lambda^3)$. This proves Lemma~\ref{lem:effects}.\hfill$\square$
+
+For the changed estimate, uniform pads on touched blocks suffice even if only parts of
+those blocks were kept, by first averaging on the whole block and then taking its partial
+trace. In~\eqref{eq:tail} the number of bad Bell \emph{qubits} bounds the number of affected
+middle rows after the inverse inner Clifford. The latter may change the initialized syndrome
+bits too. Those bits are part of the spare vector and need not pass any test in the environmental
+recovery.
+
+\section{Stopping the expansion after a sparse set of errors}\label{sec:stop}
+
+The exceptional set of copies in Lemma~\ref{lem:copy} depends on a measured record.
+Replacing the Pauli average by the identity on some records can increase the norm of the
+entire map. For example, the column with entries $|0\rangle\langle0|$ and $|1\rangle\langle1|$
+has squared norm one. Averaging only the second entry over Pauli conjugations replaces
+it by $I/2$, and the squared norm becomes $5/4$. This is why we keep a common reading
+while comparing different sets of copies.
+
+\subsection{The cost of a path with a measured set of copies}\label{sec:record}
+
+Project away records with $|A|>\alpha_0 N$. This costs operator norm at most $2^{-\Omega(\alpha_0 N\Lambda)}$
+by~\eqref{eq:copies}, since even the larger bad event is on the initial classical samples
+alone. For $i\notin E$ write $e_i=\mathbf{1}[i\in A]$, as a diagonal operator in the untouched
+record. Expand
+\[
+ 1=\mathcal Q_i+\mathcal R_i,\qquad
+ \mathcal R_i=(1-e_i)\mathcal D_i,\qquad \mathcal Q_i=1-\mathcal R_i .
+\]
+These maps commute. On each fixed $A$ the first term is $\mathcal P_i$ off $A$ and identity
+on $A$. The example above precludes using contractivity across records.
+
+Start with all nonexceptional vertices available and $F=S=\varnothing$.
+Take the first available vertex $i$ in a fixed order.
+The $\mathcal Q_i$ branch adds $i$ to $F$ and removes only $i$.
+The $\mathcal R_i$ branch adds $i$ to $S$ and removes its closed neighborhood $N_\Gamma[i]$.
+Stop when $|S|=m_*$ or no vertex remains. Thus $S$ is independent in $\Gamma$.
+Given $S$, one can reconstruct the path, including $F$, by taking the second branch exactly
+at vertices of $S$. This reconstruction uses no outcomes.
+
+\begin{lemma}[Record-dependent projections]\label{lem:stop} The operator norm of this
+fixed path, including the record cutoff, is at most
+\begin{equation}\label{eq:path}
+                   2^{|S|/2}\eta^{|S|}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+We bound the sum of squared norms on all records for a single input vector.
+The order of the next four steps matters.
+
+\begin{enumerate}
+\item In the averages~\eqref{eq:twirl} sample one Pauli for every $i\in F\cup S$, whether
+or not used. Fix them, fix the flags just on $S$, and telescope the differences at $S$
+as in Section~\ref{sec:multiply}. For a given summand there is one tested group $j(i)$
+per $i\in S$. On a record $A$ disjoint from $S$ the factors from $F$ are left output unitaries,
+removed in norm, and an input translation by the fixed Paulis just on $F\setminus A$.
+Orthogonality allows us to sum the \emph{squares} for these different $A$ at fixed input
+vector.
+\item On each such square drop checks as in Section~\ref{sec:multiply}, but temporarily
+retain the \emph{entire} simultaneous sparse reading (Section~\ref{sec:transversal}) and
+compute $A$ by canonical interpolation from it and the original triples.
+Also keep the local comparisons' own predicates on their possibly different interpolations.
+All actual valid outcomes agree with both rules. Extending to invalid readings that meet
+both predicates only adds nonnegative squares. On unchanged comparisons use the original
+key, and on changed ones require no stars in that local list.
+No additional true-header projections are needed. The payload tests commute with these
+classical projections. The supports of the added sparse ports avoid all the selected good
+experiments. The local actions on the environment are controlled by the original samples,
+and on this fixed flag summand need no further header outcomes.
+\item Call a packet in $F$ heavy if the chosen payload experiments together use more than
+$t_3/2$ input groups in it. Their number is at most $2|S|Cab/t_3\le |S|$.
+Every other packet in $F$ has at most $t_3$ groups used even including the \emph{full}
+sparse reading, by the extra exception rule of Section~\ref{sec:conflict}.
+For each fixed $A$, remove the translations in these nonheavy packets without changing
+the enlarged square. Indeed condition first on all original classical samples, even the
+linear sharing. Every one of the bra-ket terms is supported, after cancellation, on just
+the indicated inputs and prior. Its marginal there is unchanged by those logical translations
+by~\eqref{eq:erasure} across groups, jointly and with arbitrary reference.
+This is a marginal calculation before any conditioning on measured outcomes.
+The record indicator is part of the test. This step does not assume that returns are independent
+of the packet messages.
+\item Group the squares by which heavy translations remain, at most $2^{|S|}$ possibilities.
+Within each group the translated input is now fixed.
+The different canonical $A$ predicates are disjoint for the same sparse reading.
+Sum and drop them and the cutoff. The retained \emph{local} predicates still ensure no
+stars where used. Forget the extra sparse outputs.
+The square is bounded by exactly the enlarged local-effect product of Section~\ref{sec:multiply}
+on this fixed input. Only at this point invoke the small marginal of the linear sharing.
+Thus the sum of squares for this summand is at most $2^{|S|}\prod_{i\in S}\delta_{s_i}^2$.
+\end{enumerate}
+
+Take square roots, sum over the flags and telescoping terms, and average over the Paulis.
+This gives~\eqref{eq:path}.
+\end{proof}
+For fixed $A$ separately any path with $|S|<m_*$ has norm at most one already by~\eqref{eq:product}
+and the fixed projections.
+
+There are at most $\binom N{m_*}$ stopped paths of size $m_*$. Their sum costs at most
+\begin{equation}\label{eq:stop}
+ \binom N{m_*}(\sqrt2\eta)^{m_*}\le
+ (e_{\rm nat}N\sqrt2\eta/m_*)^{m_*}
+             \le 2^{-\Omega(m_*\Lambda^3)}.
+\end{equation}
+Indeed $N/m_*\le2\Lambda^{8430}$. Denote the sum of the smaller leaves by $W'$, with $\|W-W'\|\le\tau$
+where $\tau$ is the sum of~\eqref{eq:stop} and the initial cutoff cost.
+Split these leaves also by $A$. For each resulting leaf $L$, put
+\[
+ B_L=E\cup A\cup \bigcup_{i\in S} N_\Gamma[i].
+\]
+Every packet outside $B_L$ belongs to $F\setminus A$, so its $\mathcal Q_i$ acts as $\mathcal P_i$.
+By~\eqref{eq:twirl} the leaf intertwines all its packet matrix units with their indicated
+destinations. The closed-neighborhood bound~\eqref{eq:conflict} gives
+\begin{equation}\label{eq:size}
+ |B_L|\le |E|+|A|+m_*\Delta\le 3N/\Lambda^{301}=o_\Lambda(\alpha N).
+\end{equation}
+The last ratio tends to zero as $\Lambda$ grows. In the constant-parameter case we choose
+$\Lambda$ large enough that $D_0|B_L|\le \alpha N/8$ and $|B_L|\le\alpha N$.
+
+\subsection{A Bell test for mixed flags}\label{sec:mixed}
+
+Project a leaf onto any fixed flag pattern $s$. The exact intertwining outside $B_L$ means,
+after rearranging factors, that the map there is an identity from each input packet to
+either the corresponding public packet (one) or the recovered environmental packet (zero).
+It tensors with one residual map from the exceptional inputs of that leaf to the remaining
+factors. This follows by testing all matrix units in the intertwining equations.
+The residual map has norm at most one. The rearrangement of the environmental factors
+is allowed to depend on the fixed pattern and on the orthogonal sample records.
+
+Call a pattern mixed if both counts exceed $\alpha N$.
+There are at least $\alpha N/4$ crossing links and at least $\alpha N/8$ survive off $B_L$.
+On every surviving crossing pair, one input half goes to an actual output and the other
+to the environment. They were prepared independently of the data and the residual map.
+Thus the actual halves are jointly tracial independently of the proposed opposite actual
+halves after ignoring those environmental halves. Contracting the Bell projector on $j$
+pairs against $I/2^j$ on one side gives $4^{-j}I$ on the other.
+The amplitude cost is $2^{-j}$, with $j\ge N\Lambda^5/8$.
+This count is only for the smaller leaves. We have already bounded the stopped part in~\eqref{eq:stop}.
+Even counting separately the at most $2^N$ paths, $2^N$ sets $A$, and $2^N$ flag patterns,
+the mixed accepted amplitude is at most $2^{3N-N\Lambda^5/8}$.
+
+\subsection{Nearly uniform flags and coherence between leaves}\label{sec:leaves}
+
+Let $V_*$ encode the global CSS word with its fixed link pairs and padding.
+The accepted map of a leaf at a pattern is
+$A_{L,s}=(V_*^*\otimes I)L_s V_*$. Here the adjoint includes all final projections.
+
+If at most $\alpha N$ flags are zero, the global CSS code can represent every message
+Pauli off those packets and $B_L$, by~\eqref{eq:size} and Section~\ref{sec:global}.
+Its representative acts on data only. All factors on its support intertwine with the actual
+outputs. Moving it through $V_*^*$ therefore gives $(P\otimes I)A_{L,s}=A_{L,s}P$.
+The whole accepted sum at such patterns is identity tensored with a vector.
+
+If at most $\alpha N$ flags are one, compare \emph{two} leaves $L,M$ at this same pattern
+and the same $A$ (different $A$ records are orthogonal).
+The union of $B_L,B_M$ and those one flags has size at most $3\alpha N\le6\alpha N$.
+Represent a message Pauli off the union. Its image is a \emph{common} unitary $\widehat P$
+on the environmental factors of both leaves. Thus for $J=L,M$,
+\[
+ A_{J,s} P=(I\otimes\widehat P)A_{J,s}.
+\]
+The cross map $\rho\mapsto\operatorname{Tr}_{\rm env} A_{L,s}\rho A_{M,s}^*$ is invariant
+under input conjugation by every Pauli. Averaging proves that it factors through trace.
+Different flag patterns have orthogonal environmental records.
+Summing within and then across patterns gives a positive replacement map since it is the
+channel of an actual sum of amplitudes. No decoherence between distinct leaves was assumed.
+
+\section{Error, rate and redundancy for arbitrary wiring}\label{sec:ac}
+
+\subsection{Completing the channel comparison}\label{sec:completion}
+
+The actual accepting contraction $A_{\rm acc}$ differs from the sum $A'_{\rm acc}$ of
+the two nearly uniform classes of accepted leaves by norm at most $\zeta=\tau+2^{3N-N\Lambda^5/8}$.
+Its accepted channel therefore differs in diamond norm by at most $d_*=(2+\zeta)\zeta$
+from
+\[
+ \rho\longmapsto p'\rho+\operatorname{Tr}(\rho)\sigma',\qquad p'\ge0,\quad\sigma'\ge0 .
+\]
+This follows by expanding the two products, using $\|A_{\rm acc}\|\le1$, $\|A'_{\rm acc}\|\le1+\zeta$
+and tracing out the environment. If $p'+\operatorname{Tr}\sigma'>1$, divide both coefficients
+by their total, at additional cost at most $d_*$ by testing a normalized input.
+Fill any deficit with the orthogonal failure flag.
+The real failure map is determined by the trace deficit, so its discrepancy is bounded
+by the accepted discrepancy even with a reference.
+The resulting simulator has~\eqref{eq:security} with $\epsilon\le4d_*$.
+The scalar and replacement density depend only on the channel.
+
+The three error terms come from the copy cutoff, the stopped paths and the mixed flags.
+Using $N\ge n/(2\Lambda^{3900})$ and $m_*\ge N/(2\Lambda^{8430})$, their respective exponents
+are bounded below, up to absolute factors, by
+\[
+ \alpha_0 N\Lambda\ \gtrsim\ \frac{n}{\Lambda^{4200}},\qquad
+ m_*\Lambda^3\ \gtrsim\ \frac{n}{\Lambda^{12327}},\qquad
+ N\Lambda^5\ \gtrsim\ \frac{n}{\Lambda^{3895}} .
+\]
+The largest power in a denominator is $3900+8430-3=12327<12400$. Thus
+\begin{equation}\label{eq:trade}
+                   \epsilon\le 2^{-\Omega(n/\Lambda^{12400})}.
+\end{equation}
+\paragraph{Proof of Theorems~\ref{thm:a} and~\ref{thm:c}.} For Theorem~\ref{thm:a} take
+$\Lambda=\lfloor n^{1/51200}\rfloor$. At the indicated depth, $1000(d+1)\log(100g)<\log\Lambda$
+eventually since $1000/2^{28}<1/51200$. The error exponent has power $1-124/512=97/128$,
+and~\eqref{eq:rate} gives the claimed rate. For Theorem~\ref{thm:c} take $\Lambda=\lceil\nu^{1/3200}\rceil$,
+or first fix the depth, arity and gap and take a sufficiently large \emph{constant} $\Lambda$.
+All size conditions then hold for sufficiently large $n$.
+In the latter case~\eqref{eq:stop} has an exponent linear in $n$.
+In the former, $12400/3200=124/32$ and $100/3200=1/32$.
+More generally the proof gives a tradeoff for every admissible $\Lambda$.
+We have rounded the power in the denominator up to $124/32$ and make no claim of optimality.
+
+Restricting the message by an isometry and tracing out its padding on success preserves~\eqref{eq:security}.
+For the converse, transmitting $n$ qubits bounds the Schmidt number across a reference
+by $2^n$ even after decoding. Overlap with a maximally entangled $k$-qubit projector is
+at most $2^{n-k}$ by Cauchy--Schwarz on pure components.
+Exact recovery forces $k\le n$. This proves the capacity assertions.\hfill$\square$
+
+\subsection{Redundancy forced by product Paulis}\label{sec:rank}
+
+\begin{proposition}[Encoder rank and redundancy]\label{prop:rank} Let $d=2^k$, $D_{\rm phys}=2^n$
+and $s_*=n-k$. For any exactly correct code, let $r_*$ be the Kraus rank of the encoder.
+For security against just the tensor products of single-qubit Paulis we have
+\begin{equation}\label{eq:rank}
+ \epsilon\ \ge\
+ 2\left[\frac{r_* d}{D_{\rm phys}}(1-d^{-2})-\frac{r_*^2}{d}\right]_+
+ \ \ge\ 2^{1-s_*}\left[1-2^{-2k}-2^{3s_*-n}\right]_+.
+\end{equation}
+Here $[x]_+=\max(x,0)$. No locality assumption on the honest algorithms is needed.
+
+\end{proposition}
+
+\begin{proof} Dilate the encoder and decoder by isometries.
+Their composition with both environments retained maps $|\psi\rangle$ to $\iota|\psi\rangle$
+tensored with a fixed vector in the two environments.
+This holds on a basis by purity of the decoded output and on all superpositions by linearity.
+Take a Schmidt decomposition of the fixed vector across those environments.
+Taking each coefficient on the encoder environment gives
+\[
+ E(\rho)=\sum_{j=1}^{r_*} p_j V_j\rho V_j^*,\qquad
+ U_{\rm dec}V_j|\psi\rangle=\iota|\psi\rangle\otimes|f_j\rangle
+\]
+with $p_j>0$, orthonormal $f_j$ and isometries $V_j$ with orthogonal ranges.
+The Kraus operators $\sqrt{p_j}V_j$ are linearly independent, so their number is the Kraus
+rank and $r_*\le 2^{s_*}$.
+
+Let $P_{\rm ok}=\iota\iota^*$ and let $P_f$ project onto the span of the $f_j$.
+Project the decoder dilation onto \emph{both} the success sector and these environmental
+labels. For each $j$,
+\[
+ (P_{\rm ok}\otimes\langle f_j|) U_{\rm dec}
+   =\iota\big((\iota^*\otimes\langle f_j|) U_{\rm dec}\big)
+   =\iota V_j^* .
+\]
+Indeed $U_{\rm dec}^*(\iota\otimes|f_j\rangle)=V_j$.
+The dephased output convention makes the resulting map with Kraus operators $\iota V_j^*$
+a positive subchannel of the decoder. Within success the complement comes from $I-P_f$,
+and failure is a separate positive block. This domination holds after any reference amplification.
+Equivalently, block diagonality applied to $D(|x\rangle\langle V_j\psi|)$ forces the failure
+component paired with $f_j$ to vanish. If coherent failure is allowed initially, pinching
+the two sectors first fixes honest outputs, preserves the simulator class and contracts
+diamond distance. The lower bound thus covers that convention as well.
+
+Feed in a normalized maximally entangled message and reference.
+For a physical product Pauli $P=\bigotimes_v P_v$ the composed subchannel has Kraus operators
+$\sqrt{p_j}\,\iota V_i^*(\bigotimes_v P_v)V_j$. Each one-site action remains inside its
+own depth-one light cone in this expression. The honest maps $V_j,V_i^*$ may be global.
+Write $\tau_P$ for the subnormalized output and let $\Phi$ denote the ideal maximally
+entangled projector, included in the success summand.
+The full output dominates $\tau_P$. The Kraus representation above gives $\operatorname{rank}\tau_P\le r_*^2$.
+Test with the support projection of $(I-\Phi)\tau_P(I-\Phi)$.
+Its rank is at most $r_*^2$ and the actual mass is at least $\operatorname{Tr}((I-\Phi)\tau_P)$.
+Its ideal mass is at most $r_*^2/d$, since the identity part contributes zero and every
+normalized replacement has the form $\sigma\otimes I/d$.
+
+The test may depend on the Pauli. The ideal mass bound holds for every simulator.
+Averaging the real subchannel over the tensor Paulis replaces the physical register by
+$I/D_{\rm phys}$ independently of the reference, giving
+\[
+ \mathbb E_P\tau_P=\frac{r_*d}{D_{\rm phys}}\,
+             \frac{\iota I\iota^*}{d}\otimes\frac{I}{d}.
+\]
+The full output and simulator each have unit trace, so the difference in test probabilities
+is at most $\epsilon/2$. Averaging proves the first bound in~\eqref{eq:rank}.
+For the second use $r_*2^{s_*}/d\le 2^{3s_*-n}$ and $r_*\ge1$.
+
+\end{proof}
+
+For $s_*=o(n)$ the square bracket on the right tends to one.
+In particular an error upper bound $2^{-\Omega(n/(\log n)^a)}$ for a fixed $a>0$ requires
+$s_*=\Omega(n/(\log n)^a)$, and $2^{-\Omega(n)}$ requires $s_*=\Omega(n)$.
+These conclusions also follow along any subsequence of smaller redundancy.
+They apply to every split model here, since the Pauli family requires no communication.
+They are compatible with true exponential error at each fixed positive gap.
+
+\section{A linear header evaluable on a mesh}\label{sec:header}
+We turn to Theorem~\ref{thm:b}. A mesh cut can carry a small positive fraction of the
+entire word. The stretched exponential of Theorem~\ref{thm:a} would be exhausted by counting
+the possible transcripts. We therefore start from the exponential comparison for many
+laboratories in~\cite[Theorem C]{PWQ}. Its proof separates the two header laboratories
+from the data laboratories. The latter use just a short linear key when each individual
+row is an erasure.
+
+The interface we need is~\cite[\S14.3, Lemma 19, (14.5)]{PWQ}.
+We use a short output of the intermediate step of~\cite[\S14.1]{PWQ}, with polynomial
+evaluation and a single field-product hash. This change and the choice of coordinates
+below ensure that the receiver uses a constant number of products on words of linear size.
+We specify the instantiation because polynomial-time uniformity alone does not give this
+bound.
+
+\subsection{The interface and a field-product hash}\label{sec:hash}
+
+Here $X,Y$ are fresh independent uniform words of a common length $a=\Theta(n)$.
+Alice and Bob each return one word of length $a$. Let $F_0$ be the equality flag for the
+two original and two returned words together, $K$ the honest key, and $J$ the returned
+key on change, a star otherwise. The required estimate for a sufficiently small linear
+output length and for Bob's retained algebra $\mathcal B$ including any commuting spectators
+is
+\begin{equation}\label{eq:header}
+ \|\omega^{\rm ok}_{K F_0 J\mathcal B}-
+ U_\ell\otimes\omega^{\rm ok}_{F_0 J\mathcal B}\|
+              \le e_H\le 2^{-\gamma_H n}.
+\end{equation}
+The superscript $\mathrm{ok}$ denotes joint success of two local suboperations.
+Both terms retain this mass. In particular we can apply the estimate inside a fixed communication
+transcript.
+
+\paragraph{Hashing the linear answer.}
+The following estimate lets us use a single fresh field multiplier as the seed in the
+presence of arbitrary operator-algebraic side information.
+
+For a word $U$ in a binary field of size $q_1$ let $p_g$ be the supremum of guessing probabilities
+by positive operator-valued measurements in the side algebra.
+For a uniform independent seed $T$ in the same field, take the first $s$ bits of $TU$
+in a fixed binary basis, with $2^s=r_1\le q_1$. Its full strong norm error, keeping $T$
+and the side algebra, is at most
+\begin{equation}\label{eq:bessel}
+                             \sqrt{r_1 p_g}.
+\end{equation}
+In fact the test on the side at $U=x$ is $H_x=\sum_{t,z} A_{x,tz} B_{t,z}$ for self-adjoint contractions, with
+$A_{x,tz}=q_1^{-1}(\mathbf{1}[\pi_s(tx)=z]-1/r_1)$. For unequal $x,y$, $t(x-y)$ is uniform, so
+$AA^*=(1-1/r_1)I/q_1$. Applying this scalar matrix to the vectors $B_{t,z}v$ for arbitrary
+$v$ proves $\sum_x H_x^2\le r_1 I$. Divide by $r_1$ for a sub-POVM and use Cauchy--Schwarz
+in the sum of the word functionals. This proves~\eqref{eq:bessel} directly on any commuting
+resource. Revealing $j$ more classical bits increases $p_g$ by at most $2^j$ by averaging
+the guessing POVMs. This statement applies to copied classical controls when their protected
+original labels are traced at the opposite side. No SDP duality or attainment is needed.
+
+\subsection{Evaluating the linear query without inversion}\label{sec:coordinates}
+We spell out the input and output of~\cite[\S11, Theorem 15]{PWQ}.
+For a sufficiently large power of two $M$ let $F=\mathbb F_{2^M}$ and $D_q=4096$.
+For fixed integer constants $C_X,C_U$ the theorem gives linear maps
+\[
+ L_{a,t}\colon\{0,1\}^{C_X M}\longrightarrow\{0,1\}^{C_U M},
+ \qquad t\in F^{D_q}.
+\]
+The advice $a$ can encode $M-3$ bits. Fix two distinct indices $a,a'$ before the experiment.
+Alice and Bob receive independent uniform $x,t$ and give local first responses $x',t'$
+of the respective lengths using commuting prior advice.
+Even after receiving $L_{a',t'}x'$, Bob guesses $L_{a,t}x$ with probability at most $2^{-M}$.
+Only this conclusion is used. The six queries occur inside its proof.
+
+\begin{lemma}[Choice of coordinates]\label{lem:coordinates}
+For $4p\le M/2$ advice bits and all sufficiently large $M$, one can choose the indexing
+and the input bases of these maps so that a single answer is computed by a constant number
+of large-field operations, bit selections, parities and broadcasts.
+The operations require no inversion of a variable field element.
+\end{lemma}
+\begin{proof}
+In any of the dyadic degrees $m$ used for arithmetic, the trace-one element from~\cite[\S11.1]{PWQ}
+has full degree. For $m>1$ every proper subfield lies in the subfield of index two, on
+which the absolute trace vanishes. Its powers give a polynomial basis and binary elimination
+gives the public minimal polynomial. Use this basis for $F$.
+The field $E$ of~\cite[\S11.2]{PWQ} is a tower of constant relative degree $256D_q$ over
+$F$, with the prescribed intermediate field. Its arithmetic thus takes constantly many
+operations over $F$.
+
+In the linear equations of each copy in that construction, choose a full-row minor at
+one permissible advice index by elimination. This is possible by the full-row-rank argument
+in~\cite[\S11.2]{PWQ}. The path construction there keeps the index as a symbolic weight.
+The chosen determinant is therefore a nonzero polynomial in that index of bounded degree.
+The total number of roots over all copies, together with the two reserved indices $a_0,a_1$,
+is bounded by a constant.
+
+Use $4p$ coordinates for the advice, leaving one coordinate on which trace is nonzero
+to enforce trace one. Try a fixed set of distinct suffixes on additional coordinates,
+more than the bound on the exclusions, and select the first allowed value by testing the
+determinants. Each choice is a trace-one element and different advice strings have disjoint
+candidate sets. This uses one parity per candidate for the trace, along with a constant
+number of polynomial evaluations, zero tests and selections.
+
+For an equation matrix partitioned as $[B\ C]$ with the selected pivot columns first,
+use the free vector $v$ through the map
+\begin{equation}\label{eq:pivot}
+       v\longmapsto\big(-\operatorname{adj}(B)Cv,\ \det(B)v\big).
+\end{equation}
+It lands in the kernel since $B\operatorname{adj}(B)=\det(B)I$.
+The second block makes it injective, and dimensions give surjectivity.
+At a fixed index the same change of basis is used for every query.
+Thus it preserves the ranks of all stacks, and relabeling the two uniform input spaces
+by fixed isomorphisms preserves the guessing bound.
+The proof of Theorem 15 there uses only distinct permissible trace-one indices.
+The remaining evaluations, including $z(t)^6$ and the degree-five polynomials, have fixed
+size over $E$. All public constants can be computed in polynomial time.
+\end{proof}
+
+\subsection{A short output of the header protocol}\label{sec:schedulemesh}
+We give the parameters of the change to~\cite[\S14, (14.1)--(14.2)]{PWQ}.
+In this section $s,p,M$ are local to the header. Write $m=2^{20}(D_q+1)$ and take the
+largest power of two $M$ with
+\[
+ 8m(C_X+C_U+D_q+1)M\le a,\qquad
+ s=M/256,\quad p=s/4096,\quad w_T=[C_U M]_2 .
+\]
+Here $M=\Theta(a)$, and $s,p,w_T$ are powers of two for large $a$.
+Let $\pi_j$ take the first $j$ bits of a word. Form the $4p$ advice bits from $\pi_p X,\pi_p Y$
+and the two polynomial evaluations of $X,Y$ at the sum of those prefixes in the $p$-bit
+field, with the coefficient convention of Section~\ref{sec:schedule}.
+Write $\mathfrak a$ for their index. Let $x=\pi_{C_X M} X$ and take the $D_qM$ bits of
+$Y$ after $\pi_sY$ as $t$. Use the evaluation of~\eqref{eq:moment} with $s$-bit seeds
+to compute
+\begin{equation}\label{eq:short}
+\begin{aligned}
+ U&=L_{\mathfrak a,t}x, & Z&=E_{a,s,m}(X,\pi_sY),\\
+ T&=E_{a,w_T,m}(Y,Z), & V&=\pi_s(T\cdot U),\qquad K=\pi_\ell V .
+\end{aligned}
+\end{equation}
+Here $\ell\le s$ and seeds and $U$ are embedded by zero extension as needed.
+The primed quantities are computed on returned words by the same formulas.
+Since $a/M$ is bounded, so are all polynomial lengths in field words.
+Lemma~\ref{lem:coordinates} therefore bounds the cost of the whole header by a constant
+number of the stated operations.
+
+\begin{lemma}[Short linear header]\label{lem:header}
+The key in~\eqref{eq:short} satisfies~\eqref{eq:header} for any fixed $\gamma_H>0$ such
+that $\gamma_H\le p/(3n)$ for all sufficiently large $n$.
+\end{lemma}
+\begin{proof}
+We check the losses in the order of the retained-copy transfers in~\cite[\S\S13.2 and 14.1]{PWQ},
+using the functional estimates of Section~\ref{sec:transfer}.
+
+Complete each local suboperation to a channel by adding the square root of its column
+deficit on a separate failure row with dummy return.
+Include the two failure bits. This gives literal no-signalling before any selection.
+In the proof exchange the four prefixes, four polynomial evaluations, two local equality
+bits and two failure bits. The record length is exactly $8p+4$.
+Discard records of mass below $2^{-32p}$, of total mass at most $2^{4-24p}$.
+On a change, equality of advice requires equal prefixes.
+The original sum of prefixes is uniform given either local input and return before any
+selection. The polynomial root bound therefore limits collisions to mass $2n2^{-p}$.
+Only for the comparison fix a retained successful record of mass $\rho\ge2^{-32p}$ with
+no collision. Its consistency filter is a product of local predicates when incoming values
+are fixed. We normalize just this record.
+
+\emph{Guessing.} Freeze the two numerical advice indices before imposing consistency.
+On change they differ. Bob sends copies of the query labels $t,t'$ to Alice.
+With a copy of $U'$ at Bob the guessing probability for $U$ before selection is at most
+$2^{-M}$ by~\cite[\S11, Theorem 15]{PWQ} and Lemma~\ref{lem:coordinates}.
+Ancillary input bits on either side can be generated locally, Bob's coherently given $t$.
+The copies at Alice dephase $t,t'$ on Bob's side, and Alice's retained input and output
+labels dephase her word choices there. The assemblage, first response effects and final
+guesses thus have exactly the order of the game.
+
+At fixed indices, Alice's record predicate selects positive subblocks.
+Bob's predicate can be included in his guessing effects, putting any deficit into an arbitrary
+guess. Explicitly, with first branch map $\mathcal B_{tu}$ and local filter $Q$, use $\mathcal B_{tu}^*(Q^*M_y(b)Q)$
+for guess $y$ given $b=U'$. The sum is at most $\mathcal B_{tu}^*(I)$.
+The record constants give no additional variable input to these effects.
+Dividing by $\rho$ now costs at most $2^{32p}$. On equality use a different dummy index
+for the game and omit the changed answer. Copies of the $s$-bit prefixes sent away by
+Bob only process his side on this marginal.
+
+\emph{Fresh $Z$.} In the transfer protocol Bob sends the two $s$-bit prefixes before sending
+the query labels. With the record constants fixed, Alice's local predicate before Bob's
+generation leaves the subfunctional at any fixed value of $X$ dominated by $2^{-a}$ times
+the original Bob state. Use the independent original prefix and~\eqref{eq:moment}.
+For each seed, Bob's generation of the remaining uniform bits, operation, predicate and
+copies of his other labels away are channels or subchannels on the conditioning side.
+The original prefix copy at Alice removes coherences between seed values there.
+The same argument as in Section~\ref{sec:schedule} gives full norm error at most $2^{32p-200p}$
+after normalization. This uses $4m2^{-s/2}\le2^{-200p}$ eventually.
+Hence vector error is at most $2^{-83p}$.
+
+\emph{Fresh $T$.} Alice sends $Z$ and Bob computes $T$.
+For the independent-seed estimate, the deficit of $Y$ against Alice is at most $d_0=32p+4D_qM+4s$
+by conditioning and the sent-wire bound of Section~\ref{sec:transfer}.
+We have $2mw_T\le a$ and $d_0/(2m)<s/4$. Equation~\eqref{eq:moment} gives full error at
+most $2^{-200p}$ eventually. The copy-transfer argument of Section~\ref{sec:transfer}
+now bounds the vector error of $T$ against Alice by $2\cdot2^{-83p}+\sqrt2\,2^{-100p}$.
+Alice sends $Z',U'$ on change, so Bob can compute $V'$ before sending $T$.
+Those sends preserve freshness against Alice.
+
+\emph{Final key.} In estimating guessing at Bob before his $T$ send, $U'$ could have been
+sent early and left idle. The additional classical $Z,Z'$ cost at most $2s$ bits, since
+Alice keeps the defining labels. Bob's local computations cannot increase his guessing
+probability. Thus $p_g(U)\le 2^{-M+32p+2s}$. Equation~\eqref{eq:bessel} gives independent-seed
+error at most $2^{(-M+32p+3s)/2}\le2^{-s}$. Bob sends $T$ and Alice computes $V$.
+One more transfer gives vector error at most $2^{-79p}$ against Bob including $V'$ on
+change. On equality omit the primed value sends and use the star.
+Truncation and restriction to final diagonal blocks give full error at most $2^{-70p}$.
+Auxiliary copies leave exactly the actual retained laboratory on each diagonal block,
+since all were computed with their controls kept.
+
+Weight by the real record probabilities and charge discarded mass on both sides.
+This proves~\eqref{eq:header} with
+\begin{equation}\label{eq:headererror}
+ e_H\le 2^{-70p}+2^{5-24p}+4n2^{-p}\le 2^{-p/3} .
+\end{equation}
+Take any sufficiently small positive lower bound $\gamma_H$ on $p/(3n)$.
+The success predicates were included before the sole conditioning charge.
+There is no division by total joint-success probability.
+
+\end{proof}
+
+The data laboratories can be grouped on Bob's side as spectators in~\eqref{eq:header}.
+As in the application of~\cite[\S14.3, Lemma 19]{PWQ}, their operations can be postponed
+by commutation. In each key block append the encoded data with its reference, perform
+these operations and apply the accepting decoder at $K$ on equality or at $J$ on change.
+These are contractions on the tested functionals for every reference input.
+The entire accepted channel thus incurs $e_H$ once, already summed over both flags.
+
+\section{From communicating laboratories to a mesh}\label{sec:geometry}
+\subsection{Which estimates survive the double shear?}\label{sec:rows}
+
+Fix $t\ge5$ and put $d=t-2$ throughout this section.
+Two laboratories hold the classical headers of Section~\ref{sec:header}.
+Each of the remaining $d$ laboratories holds a row of $w$ qubits, with $\mu\mid w$ for
+an even dyadic $\mu$. Use $w/\mu$ parallel length-$d$ CSS codes with one check per component
+over the $\mu$-bit field, as in~\cite[\S25.1]{PWQ}.
+The message has $k=(d-2)w$ qubits.
+
+For each row independently, use $\mu$ key bits for the double shear of Section~\ref{sec:css},
+reusing that shear across the row's columns. Then use the independent short pad of~\cite[\S25.2, (25.6)]{PWQ}.
+Two uniform field elements $r_0,t_0$ specify the first $2w$ bits of the concatenation
+of $t_0 r_0^j$, $1\le j\le\lceil 2w/\mu\rceil$. The total key length is $\ell=3d\mu$.
+The decoder computes the key from the measured headers, removes the pads and reverses
+the two shears. It then tests and inverts the column codes.
+Honest recovery is exact. For each nontrivial character of the pad $Z$,
+\[
+ |\mathbb E\,\chi(Z)|\le\theta_w=\lceil 2w/\mu\rceil 2^{-\mu}.
+\]
+Indeed, averaging $t_0$ first leaves only roots of a nonzero polynomial in $r_0$ by trace
+duality. Put $z=d\theta_w$.
+
+\begin{proposition}[Modified row comparison]\label{prop:rows}
+Suppose both headers have length $a=\Theta(n)$, $\ell\le s$, $\beta n\le\mu<2\beta n$
+for fixed $\beta>0$, and $w\le n$. For every product of commuting local suboperations,
+the unnormalized accepted map $\mathcal A$ obeys
+\begin{equation}\label{eq:comparison}
+ \|\mathcal A-p'\id-\Omega\Tr(\cdot)\|_\diamond\le\delta,\qquad
+ p'\ge0,\quad\Omega\ge0,\qquad
+ \delta\le 2^{-\gamma_H n}+O_{d,\beta}(2^{-\mu/(16d)}).
+\end{equation}
+\end{proposition}
+\begin{proof}
+The header of Lemma~\ref{lem:header} supplies precisely the comparison needed before~\cite[\S25.3]{PWQ}.
+We identify the remaining hypotheses of Sections~25.2--25.6 there and the one changed
+term in their estimate.
+
+\paragraph{Row marginals.}
+For every fixed scaling and pad, \eqref{eq:erasure} holds on a whole row.
+Thus each input row has a product marginal with its own laboratory, tracial on the row.
+The normalized partial-trace estimate and the product telescoping argument in~\cite[\S25.2, following (25.6)]{PWQ}
+apply. Explicitly, for the Pauli $R_x$ of a row label and a conjugation character $\chi_a$,
+their estimate for any row and laboratory operator $B$ is
+\begin{equation}\label{eq:rowtrace}
+ D_a=(\mathbb E_Z-\mathbb E_{\rm unif})\,\chi_a(x)R_x^*BR_x,\qquad
+ 2^{-w}\Tr_{\rm row}(D_a^*D_a)\le\theta_w^2\|B\|^2 I .
+\end{equation}
+Here $x$ is averaged first with the law of $Z$ and then with the uniform law.
+This bounds the norm of $D_a$ on the original joint vector.
+Moving a telescoping difference to the right through the other laboratories costs at most
+$z\prod_j\|B_j\|$ in the expectation of the product.
+A joint contraction may remain on the far left. The estimate uses the row marginal in~\eqref{eq:erasure}
+even when different laboratories are entangled.
+
+\paragraph{Unchanged headers.}
+The two shears normalize the Pauli group. Consequently each of the four terms in the squared
+logical Pauli difference in~\cite[\S25.3]{PWQ} still has, at each row, a conjugation character
+times a conjugated operator of the form in~\eqref{eq:rowtrace}, up to fixed unitaries.
+The stabilizer projector has absolute Pauli coefficient sum one.
+The four replacements of the short pads by uniform pads thus cost at most $4z$ together.
+Under uniform pads the Pauli weights are independent of the shears.
+Choose one nontrivial column of a nonidentity Pauli word.
+Shears there are independent across rows. Equation~\eqref{eq:shear} gives pass probability
+at most $2^{-\mu/2}$ in place of $2^{1-\mu}$ in~\cite[(25.2)]{PWQ}.
+Reuse in other columns is harmless. Averaging the intertwining errors as in~\cite[(25.3)]{PWQ}
+therefore gives amplitude error
+\[
+ e_1=2\sqrt{2^{-\mu/2}+z}.
+\]
+
+\paragraph{Changed headers.}
+For a fixed returned key the row erasure identity and stabilizer expansion above hold
+unchanged. The physical instrument split and the Bell contraction in~\cite[\S22 and \S25.4, (25.7)--(25.8)]{PWQ}
+use precisely these properties. With $R=\lfloor\mu/(8d)\rfloor$, the sum of the accepted
+amplitudes containing a low part has norm at most
+\[
+ e_2=(2^d-1)\sqrt{2^{-R}+z(1+2^{R/2})^{2d}}
+\]
+by~\cite[\S25.5, (25.9)]{PWQ}. Here the expansion is of the acceptance projector only.
+In the all-high term the return and memory are prepared before the encoded data enter.
+Hence the marginal required in~\eqref{eq:rowtrace} is still a product by~\eqref{eq:erasure},
+including with these prepared memories. The arbitrary decoded-output and reference test
+can stay on the far left of the product of input effects, each of norm at most $2^R$.
+The same telescoping estimate costs at most $z2^{dR}$.
+Uniform pads then yield the positive replacement map.
+These arguments use the normalized row trace and product estimate, with no norm randomization
+assumption on the laboratory.
+
+Thus~\cite[\S25.6, (25.10)]{PWQ} gives the following bound with the new $e_1$.
+\begin{equation}\label{eq:margin}
+ \delta\le e_H+2e_1+(2+e_2)e_2+z2^{dR}.
+\end{equation}
+The estimates on squared amplitudes have the corresponding prior masses as weights.
+Summation over returned keys costs no cardinality factor.
+Now $\theta_w\le\lceil2/\beta\rceil 2^{-\mu}$, $2d\log(1+2^{R/2})\le 2d+\mu/8$ and $R\ge\mu/(8d)-1$.
+The low part controls the slowest exponent, giving~\eqref{eq:comparison}.
+\end{proof}
+
+\subsection{Communication and allocation}\label{sec:traffic}
+The total communication cost is $b=b_c+2b_q$ for $b_c$ classical bits and $b_q$ qubits,
+summed in both directions in the worst case. Speakers and routes are fixed by the transcript
+or their control information is charged. Silence and timing carry no free information.
+The positive comparison for each product of suboperations is important here.
+A transcript can have an input-dependent probability.
+
+By~\cite[\S3.2, Lemma 8, (3.2)]{PWQ}, Proposition~\ref{prop:rows} gives
+\begin{equation}\label{eq:lift}
+ \epsilon\le\min(2,4\cdot2^b\delta)
+\end{equation}
+for arbitrary interactive protocols. The factor $2^b$ counts binary transcripts after
+teleporting the communicated qubits. The comparison is summed before normalizing.
+In particular the error is exponential for $b\le c_{t,\xi} n$ with
+\[
+ c_{t,\xi}=\tfrac12\min\{\gamma_H,\beta/(16d)\}.
+\]
+For share sizes $n/t+o(n)$ let $a$ be the minimum size and use $a$ for both headers.
+Take $\mu=[\beta n]_2$ and $w=\mu\lfloor a/\mu\rfloor$.
+Choose $\beta$ small enough that $6d\beta n\le s$ eventually, so the short header suffices.
+Fixed unused positions can be prepared and discarded locally.
+Then
+\begin{equation}\label{eq:allocation}
+ \frac{k}{n}=(t-4)\frac{w}{n}\ge(t-4)(1/t-2\beta-o(1)).
+\end{equation}
+
+\subsection{Counting traffic across a mesh partition}\label{sec:mesh}
+
+\paragraph{Proof of Theorem~\ref{thm:b}.} Let $D\ge1$ now denote spatial dimension.
+Use $n$ stored qubits at sites of a cubical box of side $L_D=\lceil n^{1/D}\rceil$, one
+per occupied site with $L_D^D-n=O_D(L_D^{D-1})$ vacancies.
+For a nearest-neighbor mesh assume a fixed bound on the number of communicating ports
+at a site per layer, or directly a fixed constant bound on the total traversals per lattice
+edge per layer. A fixed interaction range and bounded gate density give the same estimates
+with changed constants. Work qubits count toward the polynomial ancilla limit.
+Arbitrary prior correlations among the local algebras are still allowed.
+The same proof allows an exterior lattice with the same edge bandwidth.
+
+An edge bound is necessary for this reduction. With $n$ separate tracks at a single boundary
+site, a layer of parallel swaps would already move a linear number of qubits through that
+interface. A polynomial bound on the total workspace would still allow this.
+
+Choose an integer $h$ with $t=h^D\ge5$ and $4/t<\xi/3$.
+Partition each axis into $h$ nearly equal intervals.
+The $t$ boxes have lengths in stored qubits $n/t+O_{D,h}(L_D^{D-1})$.
+Assign the exterior, if any, to one laboratory. The number of internal boundary edges
+is at most $D(h-1)L_D^{D-1}$ and the exterior adds at most $2DL_D^{D-1}$.
+For a crossing gate assign its resource algebra and computation to one of the incident
+boxes, send inputs there and return outputs. A fixed factor covers all ports, the two
+directions, and conversion to equivalent bits. A mixture may be handled circuit by circuit.
+The resulting worst-case budget at depth $d_{\rm geo}$ is at most
+\begin{equation}\label{eq:boundary}
+               b\le A_{D,h}\,d_{\rm geo}\, n^{1-1/D}.
+\end{equation}
+Here $A_{D,h}$ is a finite hardware constant. For example with at most $r$ nearest-neighbor
+gates per edge per layer, $4grD(h+1)2^{D-1}$ suffices.
+Internal operations within each laboratory may be arbitrarily strengthened to commuting
+finite-port instruments for the reduction. Every classical causal wire is charged.
+Moving a qubit through many gates cannot introduce any uncharged inter-box operations.
+
+After fixing $h$ we choose $\beta$ small enough to meet both the key constraint and $2(t-4)\beta<\xi/3$.
+Set $c_{D,\xi}=c_{t,\xi}/(2A_{D,h})$ using the communication coefficient in Section~\ref{sec:traffic}.
+Then~\eqref{eq:allocation}, \eqref{eq:lift} and~\eqref{eq:boundary} give full diamond
+error $2^{-\Omega_{D,\xi}(n)}$ at rate at least $1-\xi$ eventually, including arbitrary
+vacancies as specified. No approximation by finite entanglement is used.
+Since every fixed polylog and every $n^{1/D-\varepsilon}$ with fixed $\varepsilon>0$ is
+$o(n^{1/D})$, this proves Theorem~\ref{thm:b}. The bound $k\le n$ follows as in Section~\ref{sec:ac}.
+Taking the supremum over fixed gaps at any given subdiameter depth gives capacity one.\hfill$\square$
+
+\section{Depth of the detecting decoders}\label{sec:decoders}
+We have proved security without placing a depth bound on the honest maps.
+We now implement the full detecting channels. A shallow implementation just on valid words
+would leave open whether detection itself takes longer.
+The two constructions address different bottlenecks.
+For arbitrary wiring the stored computation record permits parallel checking.
+For the mesh the limiting cost is moving the coefficients of a field product.
+
+\subsection{Logarithmic depth with arbitrary wiring}\label{sec:logdecoder}
+
+The decoder of Theorems~\ref{thm:a} and~\ref{thm:c} begins by discarding unused physical
+filler. All binary matrices, indices, constants and comparisons with zero can be specified
+in polynomial time. Coherently copy the computational-basis header bits, retaining the
+originals to implement dephasing upon discard. Apply the fixed linear maps for interpolation,
+consistency and $A_H$ in parallel. Each Horner step of Section~\ref{sec:transcript} requires
+a field product and an addition. A field product in prescribed bases has each output bit
+a parity of fixed pairwise products of input bits by bilinearity.
+Hence all local transitions of the transcript, including initial and final tests, can
+be checked simultaneously by a constant number of binary linear, Boolean product and selection
+layers, followed by a tree AND. A field evaluation at a fixed block index for the pad
+and scalings of Section~\ref{sec:packet} is itself binary linear in the key.
+
+Each such layer has depth $O(\log n)$ with polynomial total ancillas.
+Inputs can be distributed to polynomially many uses by binary CNOT trees, then combined
+by product and parity trees. This acts correctly on superpositions by computing basis
+functions into blank targets and reversing scratch computations after copying results.
+A Toffoli uses a constant number of binary gates. For $V^2=X$, first apply controlled
+$V$ from the second control. XOR the first control into the second, apply controlled $V^*$
+from the second, undo the XOR and apply controlled $V$ from the first.
+The target undergoes $X$ exactly when both controls equal one.
+
+The labels determine the controlled Clifford operations that undo the pads and the two
+shears. A shear updates a target by XOR of a product leaving both controls unchanged.
+The coset description and the binary inner construction realize each CSS encoding by an
+invertible binary linear transformation on the data and ancillas initialized in $|+\rangle$
+or $|0\rangle$. Such a change and its inverse have logarithmic depth.
+Compute the new word into a second register, erase the first by adding the inverse applied
+to the second, and interchange the registers.
+
+Inverting each encoding and testing its initialized ancillas therefore implements its
+partial inverse on success. Keep a disjoint syndrome record, so all checks can be combined
+at the end. The number of nested CSS layers is bounded.
+The decoder inverts the link preparation and checks the link ancillas and logical zero
+padding. It has already tested prescribed zero slots in the checked records.
+A binary tree computes the final acceptance bit. A bounded broadcast and controlled swaps
+into a blank output implement the failure sector. This is a channel implementation on
+all inputs. The check of the classical computation uses only polynomially many extra circuit
+bits and the $H_c$ bits already charged to storage.
+
+Thus the depth of the entire detecting decoder is $O(\log n)$, including rejection.
+In particular, reading its first output bit distinguishes two honest computational basis
+messages that differ in that bit.
+
+\subsection{Diameter depth with bounded traffic}\label{sec:diameter}
+
+We use bounded gates, constant live tracks per site and $O_D(n^{1/D})$ depth.
+Constants can depend on fixed word counts and fixed fractions of $n$.
+Computations of labels on dephased classical headers may retain local garbage.
+Data transformations on coherent words will uncompute it.
+No global classical instruction is used.
+
+\paragraph{Routing and prefix computation.} A prescribed permutation in a cube of side
+$l$ takes $O_D(l)$ nearest-neighbor steps. On a line sort by prescribed destination using
+alternating even and odd adjacent comparisons. For completeness, thresholding reduces
+correctness to binary words since min and max commute with thresholds.
+Label zeros and ones separately in their original order.
+Each inverted pair consisting of one $i$ before zero $j$ must cross after the nearer inversions
+involving the same zero with larger one index, or the same one with smaller zero index.
+Once those have crossed the pair is adjacent and crosses within two steps, since equal
+bits keep their order. Induct on $(\#\text{ones}-i)+j$ to get at most $2l$ steps.
+All resulting swaps are predetermined.
+
+In higher dimensions, view the requests as a regular bipartite multigraph between source
+and target slices. Decompose into perfect matchings by the neighbor count $d|S|\le d|\mathcal N(S)|$
+at current degree $d$ and augmenting paths (if no augmenting path exists from an unmatched
+left vertex, its alternating reachable set violates this count).
+Use the matching index as transverse coordinate. Permute within source slices, route along
+the remaining coordinate, then permute inside target slices.
+This proves the bound inductively, also for constantly many tracks by a constant number
+of batches. Constant fan-out local functions of routed bits cost the same.
+
+Parallel prefix for constant-sized associative products takes this time too.
+Group the ordered data recursively in equal subcubes, compute products up and accumulated
+preceding products down. Each level uses $O_D(l')$ steps at current side $l'$, with geometrically
+decreasing sizes. Store a constant-sized record per tree node using $O(l^D)$ positions,
+for instance assigning each internal summary to a different leaf below it by the subtree
+counts. Pad to a convenient constant-radix power by simulating boundedly many virtual
+sites per physical site, folding contiguous intervals onto each coordinate.
+Adjacency and fixed multiplicity give constant simulation overhead.
+
+\paragraph{Large binary polynomial products.} Take a fixed even radix $a_*>20$, $K_*=a_*^D$,
+$R_*=2K_*$. Give a cube of side $l=a_*^j$ a product of two binary polynomials of length
+at most $l^D$. Use direct computation for bounded $l$.
+In variable $x$ split them into $R_*$ chunks of length $\lceil l^D/R_*\rceil$ and regard
+each as a polynomial in a new variable $y$ with these chunk coefficients, to be recombined
+at $y=x^{\lceil l^D/R_*\rceil}$. Evaluate at the $2R_*-1$ distinct values $1,x,\ldots,x^{2R_*-2}$
+in $\mathbb F_2(x)$. Evaluation consists of a constant number of shifts and XORs.
+Each evaluated length is at most $\lceil l^D/R_*\rceil+O(R_*^2)\le (l/a_*)^D$ above the
+base threshold.
+
+Multiply corresponding evaluations recursively. Interpolation by the fixed Vandermonde
+adjugate uses shifts and XORs and exact division by its fixed nonzero determinant polynomial
+in $x$. After removing a monomial factor, division by a fixed polynomial with constant
+coefficient 1 is a binary recurrence of constant order.
+Its next state is an affine function of the preceding state with the current numerator
+bit known. Prefix products of its fixed-size affine matrices give all output bits.
+Thus interpolation, recombination and distribution use $O(l)$ steps.
+
+Run at most $K_*/2$ children simultaneously in disjoint subcubes, in at most eight batches.
+Parent records of size $O(l^D)$ fit in the other half of the cube with a fixed number
+of tracks. During a routing phase only that node is active in its cube, so routing tracks
+can be reused at every level. Between batches keep both pending and returned arrays in
+the parent half. This gives
+\[
+                 T(l)\le 8T(l/a_*)+O(l)=O(l)
+\]
+for classical computation. For coherent multiplication use a clean XOR target at each
+call. Retain the evaluated arguments and child results, add the interpolated result into
+the target and reverse all the work. A child is already a clean XOR operation and can
+be used again to erase its result. Thus at most sixteen batches suffice including reversals,
+giving $T_{\rm clean}(l)\le16T_{\rm clean}(l/a_*)+O(l)=O(l)$.
+The fixed-size local maps of the prefix tree compute into blank records and are reversed
+after use. Their total record count is linear in the volume.
+During routing one can swap along predetermined paths in temporary tracks, then return
+them to blank. The constants include all fixed evaluation and interpolation arrays.
+
+For reduction modulo a public monic polynomial of degree $b$ after multiplying two $b$-bit
+words, reverse the dividend at length $2b$ and multiply by the precomputed reciprocal
+of the reversed divisor modulo $x^b$. The top $b$ quotient coefficients in reverse order
+result because the reversed remainder starts at degree at least $b$.
+Reverse them back and subtract divisor times quotient.
+This uses a constant number of polynomial products.
+Consequently all the large-field arithmetic required in Section~\ref{sec:header} has the
+asserted mesh bound.
+
+\paragraph{Decoding.} Compute the key of Section~\ref{sec:schedulemesh} on the two received
+headers. This uses a constant number of large-field products, coordinate selections, parities
+and bit broadcasts by Section~\ref{sec:coordinates}.
+Compute the row scalings and pads of Section~\ref{sec:rows}, with $w/\mu$ bounded independently
+of $n$. Split each $\mu$-bit symbol into halves in the polynomial bases of the $\mu/2$-bit
+field to reverse the two shears by the clean product operation.
+
+Invert the CSS code of Section~\ref{sec:rows} by a fixed invertible matrix over the $\mu$-bit
+field on the $d$ positions of each column. Such a matrix exists by extending the field
+bases for $S$ and $S^\perp$ in Section~\ref{sec:css}.
+Its dimension and column count are fixed. Compute its products and erase the old word
+by the inverse, exactly as in Section~\ref{sec:logdecoder}.
+Test the initialized ancillas in the appropriate bases, reduce the failure bits and select
+the output by bounded broadcast. This implements the entire detecting decoder coherently
+up to the intended measurements and discards. Routing between any of the prescribed storage
+and work layouts is covered by the permutation bound.
+
+The total number of ancillas is polynomial, with a constant number of live tracks for
+the coherent arithmetic. Fixed additional tracks can be time multiplexed at bounded edge
+bandwidth with constant-factor slowdown.
+
+Only selected bits, parities and fixed permutations are needed between products in the
+header. In particular, the coordinate choice in~\eqref{eq:pivot} avoids a data-dependent
+change of basis by general binary elimination. The decoder ignores the physically unused
+positions in each box and tests all initialized ancillas of the column codes.
+This establishes the full depth bound in the geometry of Theorem~\ref{thm:b}.
+
+\section{Converse bounds and the role of decoder depth}\label{sec:limits}
+
+At logarithmic depth with arbitrary wiring, or diameter depth on a mesh, a single bit
+can reach the entire word. Computing that bit is a separate requirement.
+We first give a converse when one logical bit can be read within the depth bound.
+A second bound applies to all encoders and depends on the spectrum of an honest word.
+
+\subsection{Reading one bit}\label{sec:readout}
+
+Say a code has a binary readout at depth $r$ if an allowed network can distinguish the
+honest encodings of two fixed orthogonal logical states with certainty in a single designated
+output bit. It may destroy the input. This includes codes with a depth-$r$ honest decoder,
+but the property needs only one bit. It also allows the states to be selected separately
+at each length. Write $b_{\rm cast}$ for the least depth of a broadcast \emph{from the designated readout location}
+to all output sites. One may instead use the maximum of these depths over the possible
+origins.
+
+\begin{proposition}[Readout bound]\label{prop:read} For the class with such a readout the capacity at depth
+\begin{equation}\label{eq:read}
+                         r+b_{\rm cast}+O(1)
+\end{equation}
+is \emph{zero}, even allowing codes to change with length.
+In fact every such code with positive payload has $\epsilon\ge1$ there.
+\end{proposition}
+\begin{proof}
+Prepare two independent honest encodings of the two fixed states in the input-independent
+prior, distributed at their output sites. Read the bit, broadcast it by bounded gates,
+and return the opposite stored word by controlled local swaps.
+This requires only $O(n)$ extra qubits and local selectors.
+To avoid any mid-circuit measurement one can copy a computational-basis result by a tree
+of CNOTs, retain the control records and discard them at the end.
+The same operation on the two chosen inputs gives two opposite decoded states by exactness.
+Testing their respective target projectors, the sum of the real probabilities is 2.
+For one simulator the sum is at most $1-p$, since the identity contributes zero to each.
+Each discrepancy is at most $\epsilon/2$, proving the claim.
+If each readout error is at most $e$ the conclusion becomes $\epsilon\ge 1-2e$.
+
+\end{proof}
+
+For arbitrary wiring $b_{\rm cast}\le\lceil\log n\rceil+O(1)$ by doubling.
+On the mesh $b_{\rm cast}=O_D(n^{1/D})$ by expanding along one coordinate at a time.
+For either setting the order is necessary to reach all sites from a single bit, by the
+fan-out or distance bound. Hence for codes with $r\le a\log n$, respectively $r\le a n^{1/D}$,
+\eqref{eq:read} gives collapse at a fixed larger coefficient.
+For the union over readout constants take the corresponding union of bounded-depth families.
+Section~\ref{sec:decoders} places the high-rate constructions within these classes.
+
+\begin{corollary}\label{cor:orders}
+Among families with $O(\log n)$ detecting decoders under arbitrary wiring, capacity is
+one at the coefficient of Theorem~\ref{thm:a} and zero against the union of all $O(\log n)$
+depth bounds. Among families with $O(n^{1/D})$ mesh detecting decoders, capacity is one
+at every subdiameter depth and zero against the union of all $O(n^{1/D})$ mesh depth bounds.
+\end{corollary}
+\begin{proof}
+For the lower bounds use Theorems~\ref{thm:a} and~\ref{thm:b} with the implementations
+of Section~\ref{sec:decoders}. For any candidate family in either class, a basis bit at
+its decoder output supplies the readout of Proposition~\ref{prop:read} whenever $k\ge1$.
+Its broadcast fits the corresponding order. The coefficient may depend on the family.
+This prevents vanishing error at any positive lower rate against the indicated union.
+\end{proof}
+
+\subsection{A bound independent of readout complexity}\label{sec:swap}
+
+Take any exactly correct code with $k\ge1$. Let $p_{\max}$ be the largest eigenvalue of
+the encoding of a pure message, the largest $p_j$ of Section~\ref{sec:rank}.
+Use the pure word $V_j|0\rangle$ for a maximizing $j$ as one more distributed state in
+the prior, where $0,1$ denote two orthogonal logical basis states.
+The product of local two-qubit swaps of the received word with this prior word is their
+global swap. Read its sign by local Bell-basis changes (only the singlet has negative
+sign) followed by parity. The expected sign on states $\rho,\tau$ is $\operatorname{Tr}(\rho\tau)$
+by expansion in matrix units. Hence the positive-sign probabilities on the two messages
+are $(1+p_{\max})/2$ and $1/2$. Use the same broadcast and two-word selection as in Section~\ref{sec:readout},
+sending logical one on a positive sign and zero otherwise.
+The two opposite-output test probabilities sum to $1+p_{\max}/2$.
+Consequently
+\begin{equation}\label{eq:swap}
+             \epsilon\ge p_{\max}/2\ge 1/(2r_*).
+\end{equation}
+The local signs, parity and broadcast require only bounded gates at depths $O(\log n)$
+or $O_D(n^{1/D})$, linear ancillary space, and constant traffic per edge per layer.
+Mesh parity can be reduced along one coordinate at a time.
+
+Thus at the matching depth orders there is zero capacity for the entire class with $p_{\max}$
+bounded below, including isometric encoders, irrespective of the complexity of the encoder
+and decoder. More generally, \eqref{eq:rank} before dropping $r_*$ gives
+\[
+ \epsilon\ge 2r_*2^{-s_*}[1-2^{-2k}-2^{3s_*-n}]_+ .
+\]
+Take the geometric mean with~\eqref{eq:swap} to obtain $\epsilon\ge2^{-s_*/2}\sqrt{[1-2^{-2k}-2^{3s_*-n}]_+}$.
+This is a quantitative constraint when randomness grows.
+It need not be bounded away from zero. The single-bit readout argument, which also covers
+the high-randomness constructions here, uses a different hypothesis.
+
+\subsection{What cone information alone can show}\label{sec:reach}
+
+For gates with two ports in each direction, a forward or backward cone has at most $2^d$
+external ports. For $n=2^j$ a butterfly using a pair along each successive binary coordinate
+has a causal path between every input and every output in $j$ layers.
+On a general length one can pad, and the order is unchanged.
+On the mesh simultaneous nearest-neighbor propagation has full possible reach at diameter
+order. Thus an argument using only absence of input-output paths becomes vacuous at these
+scales. In the abstract relaxation imposing only that missing paths forbid dependence,
+full reach permits every channel, so the relaxation has zero capacity by~\eqref{eq:read}
+with unrestricted readout. That relaxation is used only to state the limitation of the
+method. The structural converses use~\eqref{eq:read}, \eqref{eq:swap} and the explicit
+circuits above. We have not replaced any gate by an operation on a growing bundle of qubits.
+
+For encoders with growing randomness and unrestricted honest complexity, capacity at these
+depth orders remains open. In particular, Theorem~\ref{thm:a} gives security at a specified
+logarithmic coefficient. Security against all of $\mathrm{QNC}^1$ would require a single
+family to handle every fixed coefficient.
+
+\section*{Scope of the finite checks}
+The accompanying program checks the integer exponents in the parameter choices and selected
+finite instances of the graph and field calculations.
+These include all fixed-point-free partial injections on four vertices under the full
+symmetric group, the two shears over the four-element field, a small CSS check matrix,
+a centered hash matrix, and color identities from the imported query on the sixteen-element
+field. It also checks the one-qubit example of Section~\ref{sec:stop}, the swap sign,
+small polynomial divisions, and sample traffic and rank inequalities.
+
+The four-vertex example tests the count of independent equalities.
+The spectral gap of the affine group is proved in Section~\ref{sec:graph}.
+The asymptotic estimates, the commuting-operator comparisons, the uniform constructions
+and the depth bounds are analytic. The program does not certify a channel norm or implement
+the full code.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, shaped the theoretical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begingroup
+\small
+\begin{thebibliography}{BDGMT}
+\setlength{\itemsep}{5pt plus 1pt minus 1pt}
+
+\bibitem[BDGMT]{BDGMT}
+Marshall Ball, Dana Dachman-Soled, Siyao Guo, Tal Malkin and Li-Yang Tan.
+Non-malleable codes for small-depth circuits.
+In \emph{FOCS 2018}, 826--837 (2018).
+\doi{10.1109/FOCS.2018.00083}. \arx{1802.07673v1}.
+
+\bibitem[BDKM]{BDKM}
+Marshall Ball, Dana Dachman-Soled, Mukul Kulkarni and Tal Malkin.
+Non-malleable codes for bounded depth, bounded fan-in circuits.
+In \emph{EUROCRYPT 2016}, LNCS \textbf{9666}, 881--908 (2016).
+\doi{10.1007/978-3-662-49896-5_31}. \eprint{2016/307}.
+
+\bibitem[BBJ]{BBJ}
+Rishabh Batra, Naresh Goud Boddu and Rahul Jain.
+Quantum secure non-malleable randomness encoder and its applications.
+\emph{IEEE Transactions on Information Theory} \textbf{71}(4), 2698--2725 (2025).
+\doi{10.1109/TIT.2025.3545283}. \arx{2308.07340v1}.
+
+\bibitem[Ber]{Berg}
+Thiago Bergamaschi.
+Pauli manipulation detection codes and applications to quantum communication over adversarial channels.
+In \emph{EUROCRYPT 2024}, LNCS \textbf{14653}, 404--433 (2024).
+\doi{10.1007/978-3-031-58734-4_14}. \arx{2304.06269v2}.
+
+\bibitem[BB]{BB}
+Thiago Bergamaschi and Naresh Goud Boddu.
+On split-state quantum tamper detection and non-malleability.
+\arx{2311.16009v2} (2025).
+
+\bibitem[BGJR]{BGJR}
+Naresh Goud Boddu, Vipul Goyal, Rahul Jain and Jo\~ao Ribeiro.
+Split-state non-malleable codes and secret sharing schemes for quantum messages.
+\emph{IEEE Transactions on Information Theory} \textbf{71}(4), 2838--2871 (2025).
+\doi{10.1109/TIT.2025.3530385}. \arx{2308.06466v2}.
+
+\bibitem[BKR1]{BKRdet}
+Anne Broadbent, Upendra Kapshikar and Denis Rochette.
+Towards universal quantum tamper detection.
+\arx{2509.12986v1} (2025).
+
+\bibitem[BKR2]{BKR}
+Anne Broadbent, Upendra Kapshikar and Denis Rochette.
+Keyless secrecy against bounded adversaries.
+\arx{2609.12251v2} (2026).
+
+\bibitem[CL]{CL}
+Eshan Chattopadhyay and Xin Li.
+Non-malleable codes, extractors and secret sharing for interleaved tampering and composition of tampering.
+In \emph{TCC 2020}, LNCS \textbf{12552}, 584--613 (2020).
+\doi{10.1007/978-3-030-64381-2_21}.
+Full text under the title \emph{Non-Malleable Extractors and Codes for Composition of Tampering, Interleaved Tampering and More},
+\arx{1804.05228v2}.
+
+\bibitem[CW]{CW}
+Kuan Cheng and Ruiyang Wu.
+Matrix Samplers and Quantum-Proof Extractors: Their Correspondence and Almost-Optimal Constructions.
+\arx{2610.37122v2} (2026).
+
+\bibitem[FKKS]{FKKS}
+Cody Freitag, Ilan Komargodski, Manu Kondapaneni and Jad Silbak.
+Improved rate for non-malleable codes and time-lock puzzles.
+In \emph{ITCS 2026}, LIPIcs \textbf{362}, 62:1--62:24 (2026).
+\doi{10.4230/LIPIcs.ITCS.2026.62}. \eprint{2026/743}.
+
+\bibitem[GMW]{GMW}
+Divya Gupta, Hemanta K. Maji and Mingyuan Wang.
+Explicit rate-1 non-malleable codes for local tampering.
+In \emph{CRYPTO 2019}, LNCS \textbf{11692}, 435--466 (2019).
+\doi{10.1007/978-3-030-26948-7_16}.
+
+\bibitem[HJX]{HJX}
+Uffe Haagerup, Marius Junge and Quanhua Xu.
+A reduction method for noncommutative $L_p$-spaces and applications.
+\emph{Transactions of the American Mathematical Society} \textbf{362}(4), 2125--2165 (2010).
+\doi{10.1090/S0002-9947-09-04935-6}. \arx{0806.3635v2}.
+
+\bibitem[NSY]{NSY}
+Barak Nehoran, Joseph Slote and Henry Yuen.
+All unitaries have constant depth quantum circuits.
+\arx{2609.40351v2} (2026).
+
+\bibitem[PW-C]{PWC}
+Qian Peng and Peiwei Wu.
+Near-Half-Rate Classical Split-State Non-Malleable Codes Against Arbitrary Entangled Quantum Tampering.
+Zenodo (2026). \doi{10.5281/zenodo.25824770}.
+\href{https://github.com/zxcipo753/near-half-rate-entangled-split-state-non-malleable-codes/blob/78b7c6b0d2a3c1cc9f514f9640bc368eed5cc7da/main.tex}{Source for Part II, equation (B1)}.
+
+\bibitem[PW-Q]{PWQ}
+Qian Peng and Peiwei Wu.
+Exact Capacities and Pure-Exponential Error for Quantum Split-State Non-Malleable Codes
+against Commuting Operators.
+Zenodo (2026). \doi{10.5281/zenodo.25824397}.
+\href{https://github.com/zxcipo753/commuting-operator-full-quantum-split-state-nmc-and-capacity/blob/50899229c920455e695f2285fa8e2c541748a838/main.tex}{Source for the cited theorem and equation numbers}.
+
+\bibitem[SN]{SN}
+Kyosuke Sekii and Takashi Nishide.
+One-Time Memories Secure against Depth-Bounded Quantum Circuits.
+\eprint{2025/2319} (2025).
+
+\bibitem[Sta]{Sta}
+Lev Stambler.
+Information theoretic one-time programs from geometrically local $\mathrm{QNC}^{0}$ adversaries.
+\arx{2503.22016v2} (2025).
+
+\bibitem[ST]{ST}
+Georgios Styliaris and Rahul Trivedi.
+Measurement and feedforward circuits from quantum error correcting codes.
+\arx{2609.39764v1} (2026).
+
+\bibitem[TT]{TT}
+Ivan G. Todorov and Lyudmila Turowska.
+Quantum no-signalling correlations and non-local games.
+\emph{Communications in Mathematical Physics} \textbf{405}(6), article 141 (2024).
+\doi{10.1007/s00220-024-05001-x}. \arx{2009.07016v1}.
+\end{thebibliography}
+\endgroup
+\end{document}
