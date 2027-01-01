@@ -445,6 +445,15 @@ def geometry_and_limits():
 def manuscript():
     """Check cross-references and selected parameters, not the proofs."""
     tex = Path(__file__).with_name('main.tex').read_text(encoding='utf-8')
+    check(re.findall(r'Version~([\d.]+)', tex) == ['1.2.0'], "manuscript and verifier edition")
+    expected_date = r'\date{December 31, 2026; revised January 1, 2027}'
+    check(re.findall(r'^[ \t]*\\date\b.*$', tex, re.MULTILINE) == [expected_date],
+          "original release and revision dates")
+    # The order of the result environments assigns the letters A through Q.
+    results = re.findall(r'\\begin\{result\}(?:\[[^]]+\])?\s*\\label\{thm:([^}]+)\}', tex)
+    check(results == ['a', 'b', 'c', 'channel', 'box', 'ordinary', 'cutcode', 'high',
+                      'initial', 'single', 'several', 'fixed', 'computational', 'subcone',
+                      'isometric', 'header-direction', 'query'], "theorem locators A-Q")
     labels = re.findall(r'\\label\{([^}]+)\}', tex)
     assert len(labels) == len(set(labels))
     for key in re.findall(r'\\(?:eq)?ref\{([^}]+)\}', tex):
@@ -456,13 +465,12 @@ def manuscript():
     for key in ('security', 'list', 'shear', 'copies', 'product', 'path',
                 'rank', 'pivot', 'rowtrace', 'boundary', 'read', 'swap'):
         assert 'eq:' + key in labels, key
-    for key in ('thm:subcone', 'cor:universal', 'lem:thinning', 'lem:pair-replace',
+    for key in ('cor:universal', 'lem:thinning', 'lem:pair-replace',
                 'lem:header-graph', 'eq:subcone', 'eq:subcone-budget', 'eq:guess-filter',
                 'lem:twoarms', 'lem:constant', 'lem:purity', 'lem:fourrows',
                 'eq:universal-scattered', 'lem:gridlinear', 'lem:parallel', 'thm:qq', 'eq:qreport', 'eq:low', 'eq:gauge',
                 'eq:qqdelta', 'sec:qqend', 'sec:frame', 'prop:tracial',
-                'thm:a', 'thm:b', 'thm:c', 'thm:channel', 'thm:box',
-                'thm:single', 'thm:several', 'thm:fixed', 'thm:computational',
+                'eq:external-label', 'eq:centered', 'eq:children',
                 'app:header', 'app:direction', 'eq:H', 'eq:D1', 'eq:D2',
                 'eq:K', 'eq:one-layer', 'eq:one-slot', 'eq:many-slots',
                 'eq:corners', 'eq:design', 'eq:cut', 'eq:seed-length'):
@@ -500,9 +508,8 @@ def manuscript():
     check(not envs, "open environments")
     check(not re.search(r'\\(?:input|include|bibliography|includegraphics)\b', tex),
           "external manuscript dependency")
-    check(tex.count(r'\date{December 31, 2026}') == 1, "release date")
     check('10.5281/zenodo.25834184' in tex, "companion edition")
-    return "manuscript labels, references, citations, environments and parameters"
+    return "edition, dual date, theorems A-Q, references, citations, environments and parameters"
 
 
 def check(condition, message="check failed"):
@@ -950,6 +957,17 @@ def operators():
         high = scale(2, mm(M, M))
         high = add(high, scale(-1, M))  # polynomial 2x^2-x on 0,1/2,1
         check(mm(high, high) == high and high == matrix_transpose(high))
+        if U is U1:
+            # The internal copy belongs to a Bell projection. Stack the two
+            # K_x blocks on an external label, cancelling the sqrt(2) factors.
+            label_zero = I[:2] + [[0]*4, [0]*4]
+            check(mm(high, label_zero) != mm(label_zero, high), "internal label mixes")
+            for piece in pieces:
+                prepared = mm(high, piece)
+                external = [row for x in range(2)
+                            for row in mm(high[2*x:2*x+2], prepared)]
+                check(external == prepared, "external label before filtering")
+                check(mm(label_zero, external) == mm(label_zero, piece), "final label filter")
         low = add(I, scale(-1, high))
         check(mm(M, high) == high and mm(M, low) == mm(low, M))
         # Bound the Bell row norm by the maximum row sum of Q M Q / 2.
@@ -994,7 +1012,7 @@ def operators():
         R = add(*bounds, scale(-1, add(*sums)))
         check(R[0][0] >= 0 and R[1][1] >= 0 and
               R[0][0] * R[1][1] >= R[1][0] * R[0][1])
-    return "prepared and unfolded columns, Bell contraction and summed Pauli variance"
+    return "prepared columns, external label before filtering, Bell contraction and Pauli variance"
 
 
 def syndrome():
@@ -1025,7 +1043,41 @@ def syndrome():
     return "all 255 nonidentity Pauli labels, 32 keys and 16 inputs"
 
 
+def check_clifford_defect():
+    """Squared diamond defects for the qubit channel with Bloch matrix a v^T."""
+    a, v = (1, 2, 3), (2, -1, 0)  # before normalization
+    check(dot(a, v) == 0)
+
+    def defect_squared(R):
+        # For this rank-at-most-two difference the diamond norm is the
+        # largest singular value. Check both squared singular values against M^T M.
+        ra = [dot(row, a) for row in R]
+        rv = [dot(row, v) for row in R]
+        rtv = [dot(col, v) for col in zip(*R)]
+        u, w = F(dot(a, ra), 14), F(dot(v, rv), 5)
+        high, low = 1 - u*w + abs(u-w), 1 - u*w - abs(u-w)
+        M = [[a[i]*rtv[j] - ra[i]*v[j] for j in range(3)] for i in range(3)]
+        G = scale(F(1, 70), gram(M))
+        check(sum(G[i][i] for i in range(3)) == high + low, "Bloch trace")
+        check(sum(dot(row, row) for row in G) == high**2 + low**2, "Bloch second moment")
+        return high
+
+    clifford = []
+    for perm in permutations(range(3)):
+        inversions = sum(perm[i] > perm[j] for i, j in combinations(range(3), 2))
+        for signs in product((-1, 1), repeat=3):
+            if prod(signs) == (-1)**inversions:
+                R = [[signs[i]*int(perm[i] == j) for j in range(3)] for i in range(3)]
+                clifford.append(defect_squared(R))
+    # Half-turn about a attains the upper bound 2 for a difference of channels.
+    turn = add(scale(F(1, 7), [[x*y for y in a] for x in a]), scale(-1, eye(3)))
+    check(gram(turn) == eye(3) and len(clifford) == 24)
+    check(max(clifford) == F(243, 70) < defect_squared(turn) == 4,
+          "strict Clifford versus unrestricted covariance defect")
+
+
 def channel_checks():
+    check_clifford_defect()
     # Exact rational matrix computation of the failed Bell test on each
     # matrix unit. Include the extra failure coordinate.
     for m in (2, 3, 4):
@@ -1062,7 +1114,7 @@ def channel_checks():
                 check(len(I) == len(J))
                 counts.update(product(I, J))
         check(all(counts[i, j] == (i != j) * g // 2 for i, j in product(range(g), repeat=2)))
-    return "Bell simulator, redundancy formula, directed-cut multiplicities"
+    return "Clifford defect gap, Bell simulator, redundancy formula, directed cuts"
 
 
 def exponent_checks():
@@ -1967,6 +2019,52 @@ def pinching():
             "sequential dephasing including the dependent chunk")
     check(contributions[0] > contributions[-1], "coherence need not vanish exactly")
 
+    # Flip the first header bit in transit. At fixed returned key h a data
+    # bit from row 0 is corrected by the row-1 control at column h.
+    catalogues = {h: ({32}, {16, 20+h, 33}) for h in (0, 1)}
+    bad = {h: set() for h in catalogues}
+
+    def corrected(word, key):
+        return ((word >> 16) ^ (word >> (20+key))) & 1
+
+    for (a, u, _, _), x in sectors:
+        h = 1 ^ ((x >> 32) & 1)
+        check(h != u, "changed header key")
+        past = {i for i in range(35) if corrected(x ^ (1 << i), h) != corrected(x, h)}
+        check(all(any(p <= entry for entry in catalogues[h]) for p in ({32}, past)),
+              "transcript and correction pasts covered by containment")
+        check(not any(past <= entry for entry in catalogues[u]), "wrong catalogue")
+        # Chunk zero, j=1, r=q=2. A bad layout hits both selected cells.
+        cells = {16 + 4*i + f.evaluate(a, i) for i in f.elements}
+        if any(len(cells & entry) >= 2 for entry in catalogues[h]):
+            bad[h].add(a)
+    check(bad == {0: {(0, 0)}, 1: {(0, 1)}}, "witnesses depend on the returned key")
+
+
+def check_failure_extension():
+    """Project onto message zero or reject, versus half delivery and half rejection."""
+    # The entangled input is (|0,+> + |1,->)/sqrt(2), message first.
+    # Build both outputs on (message + fixed failure flag) tensor reference.
+    def outer(v):
+        return scale(F(1, 4), [[x*y for y in v] for x in v])
+
+    real = add(outer([1, 1, 0, 0, 0, 0]), outer([0, 0, 0, 0, 1, -1]))
+    ideal = scale(F(1, 2), add(outer([1, 1, 1, -1, 0, 0]),
+                              outer([0, 0, 0, 0, 1, 1]), outer([0, 0, 0, 0, 1, -1])))
+    check(partial(real, 3) == partial(ideal, 3) == scale(F(1, 2), eye(2)))
+    delta = add(real, scale(-1, ideal))
+    accepted = [row[:4] for row in delta[:4]]
+    failure = [row[4:] for row in delta[4:]]
+    check(failure == scale(-1, partial(accepted, 2)), "failure on an entangled input")
+    check(failure[0][1] == -F(1, 4), "reference coherence on failure")
+    # Each difference is traceless of rank at most two, so ||D||_1^2 = 2 Tr(D^2).
+    def norm_squared(D):
+        check(sum(D[i][i] for i in range(len(D))) == 0)
+        return 2 * sum(dot(row, row) for row in D)
+
+    check(norm_squared(failure) == F(1, 4) <= norm_squared(accepted) == F(1, 2),
+          "trace cost of extending the accepted map")
+
 
 def coherent_recovery():
     """A four-qubit CSS data isometry with a coherent binary header."""
@@ -2017,6 +2115,7 @@ def coherent_recovery():
     for i, j, u, v in product(range(4), repeat=4):
         val = sum(vec[u] * decoded[j][key][v] for key, vec in decoded[i].items())
         check(val == 2*norm2*int((i, j) == (u, v)), "DE on logical matrix units")
+    check_failure_extension()
 
 
 def deletion():
@@ -2303,7 +2402,8 @@ def documents():
     compact = "".join(proof.split())
     for term in (r"\mathcal E_n(X)=U_n X U_n^*", r"D_n\mathcal E_n=\iota",
                  r"k/n=1-O(n^{-\zeta})", r"2^{-\Omega(n^\zeta)}", r"S=sW^{11}",
-                 r"q=W^8", r"T_0=W^9", r"(A^q+J_0 2^m)", r"\zeta=\alpha\eta/16"):
+                 r"q=W^8", r"T_0=W^9", r"B_r=12^r", r"q_{0,r}=\frac{1}{16rB_r}",
+                 r"(A^q+J_0 2^m)\,2^{h_*}d_r(v_*,l)", r"\zeta=\alpha\eta/16"):
         check("".join(term.split()) in compact, "missing isometry parameter " + term)
     scope = " ".join(bounds.split())
     for term in ("Two questions remain open", "at $c=1$ with unrestricted decoder complexity",
@@ -2342,8 +2442,8 @@ def verify():
         small_operator_checks: "Pauli averages, the Bell comparison and the swap sign",
         geometry_and_limits: "mesh traffic, geometric rates and converse bounds",
         layouts: "marker recovery, translated cells, polynomial distance and witnesses",
-        pinching: "sequential dephasing of correlated legal headers",
-        coherent_recovery: "coherent isometry, uncomputation and exact recovery on matrix units",
+        pinching: "sequential dephasing, correlated chunks and returned-key catalogues",
+        coherent_recovery: "isometry, uncomputation, matrix units and failure with a reference",
         deletion: "signed deletion, overlapping annotations and truncation",
         bell_erasure: "four-qubit erasure, Bell factorization and depolarized projector",
         projection_distance: "exact missing-coordinate distances for products and blocks",
@@ -2354,14 +2454,14 @@ def verify():
         exponents: "isometry lengths, incidence, graph margins and exponent arithmetic",
         endpoint_graph: "full reach at the logarithmic endpoint",
     }
-    for i, test in enumerate(tests, 1):
+    for completed, test in enumerate(tests, 1):
         description = test()
         summary = description or descriptions.get(test, test.__name__)
-        if i > len(general_tests):
+        if completed > len(general_tests):
             summary = "%s - %s" % (test.__name__, summary)
-        print("PASS %02d  %s" % (i, summary))
+        print("PASS %02d  %s" % (completed, summary))
     print("PASS %d/%d groups. The general proofs remain analytic."
-          % (len(tests), len(tests)))
+          % (completed, len(tests)))
 
 
 if __name__ == "__main__":

@@ -349,11 +349,46 @@ the two endpoints of a returned pair are reversed, the shorter word still fits i
 outgoing allowance. This order of operations is shared by the statistical and
 computational proofs.
 
+\paragraph{Proof dependencies for Theorems A--Q.}
+\begin{itemize}
+\item Theorems~\ref{thm:a} and~\ref{thm:c} share the packet proof
+in Sections~\ref{sec:local}--\ref{sec:ac}. Theorem~\ref{thm:b}
+uses Theorem~\ref{thm:query} with its own mesh header and row
+comparison in Sections~\ref{sec:header}--\ref{sec:geometry}.
+Section~\ref{sec:decoders} implements all three decoders.
+\item Theorem~\ref{thm:channel} and the upper bounds of
+Theorem~\ref{thm:box} use Section~\ref{sec:conditional}.
+The lower bounds of Theorem~\ref{thm:box} place the two shares
+of Lemma~\ref{thm:qq} from Appendices~\ref{app:keys}--\ref{sec:qqend}.
+Theorem~\ref{thm:ordinary} uses the moment and design arguments in
+Section~\ref{sec:ordinary}.
+\item Theorem~\ref{thm:header-direction} uses the tracial estimates,
+Theorem~\ref{thm:query} and the directional argument in
+Appendix~\ref{app:header}. It supplies the header for
+Theorem~\ref{thm:cutcode} and the list comparisons of
+Theorems~\ref{thm:initial}, \ref{thm:single}, \ref{thm:several}
+and~\ref{thm:fixed}. The latter reuse the
+single-block calculation of Section~\ref{sec:single-block}.
+Theorem~\ref{thm:computational} combines the list comparison with
+the generator of Section~\ref{sec:generator} used in Theorem~\ref{thm:cutcode}.
+\item Theorems~\ref{thm:high}, \ref{thm:subcone} and~\ref{thm:isometric}
+use the isolated key of Lemma~\ref{lem:twoarms}, which needs the
+tracial estimates and Theorem~\ref{thm:query}. Theorem~\ref{thm:isometric}
+adds sequential dephasing to the scattered-group comparisons of
+Sections~\ref{sec:scattered}--\ref{sec:comparison-end}. It requires
+neither the long communication allowance of Theorem~\ref{thm:header-direction}
+nor the long projections and two-share construction of
+Appendices~\ref{sec:linear}--\ref{sec:qqend}.
+\end{itemize}
+
 \subsection{Earlier work and the two propagation arguments}\label{sec:earlier}
 
 \paragraph{Relation to the split-state paper and scope of the revision.}
-The January 1, 2027 revision adds the zero-random-coin isometry and
+Version~1.2.0 (January 1, 2027) adds the zero-random-coin isometry and
 the architectural bounds in Sections~\ref{sec:isometric}--\ref{sec:obstructions}.
+The archive for this paper (\doi{10.5281/zenodo.25836149}) includes v1.0.0
+(\doi{10.5281/zenodo.25836150}) and v1.1.0
+(\doi{10.5281/zenodo.25840111}).
 The private-coin constructions, the one-additional-layer converse
 and the directional header estimate remain separate results. The companion
 paper by Peng and Wu~\cite{Split}, version 3.0.0
@@ -364,6 +399,9 @@ Lemma~\ref{lem:twoarms} supplies the two-word comparison and
 Lemma~\ref{thm:qq} gives the security of the circuit scheduled in
 Section~\ref{sec:parallel}. The separation of regions, the decoder
 schedules and the use of scattered groups concern the circuit model here.
+For works listed with both a publication and a versioned preprint,
+the theorem, definition and section numbers cited here refer to the
+specified preprint unless indicated otherwise.
 
 \paragraph{Local and global circuits.}
 Ball, Dachman-Soled, Kulkarni and Malkin~\cite{BDKM} studied classical bounded fan-in
@@ -408,13 +446,20 @@ a different correctness and security experiment from~\eqref{eq:security}.
 \paragraph{Communication between shares.}
 Chattopadhyay and Li~\cite[Theorems 4 and 5.1]{CL} use transcript rectangles for deterministic
 classical tampering with bounded communication in each direction.
+Aggarwal, Boddu and Jain~\cite[Theorems 1--4]{ABJ} construct
+split-state codes for classical messages secure against quantum
+tampering, including a one-to-many variant.
 Boddu, Goyal, Jain and Ribeiro~\cite[Theorems 1--2]{BGJR} separate an average-case two-share
 quantum rate approaching $1/11$ from a worst-case sublinear payload.
 Batra, Boddu and Jain~\cite[Theorems 1--2]{BBJ} give a two-share randomness encoder of
 rate $1/2$ and a three-share quantum code of rate $1/11$.
 Bergamaschi and Boddu~\cite[Theorem 1]{BB} give three-share tamper detection with a bound
-on prior entanglement. Our test concerns a prescribed message and a single simulator uniform
-over references.
+on prior entanglement. The use of protected classical information with
+quantum data already appears in the split-state constructions
+of~\cite[\S3]{BGJR}, \cite[\S5]{BBJ} and~\cite[\S2.2]{BB}.
+Here the wiring can cross a proposed partition in one layer. We must
+justify a comparison for the selected regions of that wiring and combine
+the resulting maps into one simulator uniform over messages and references.
 
 The closest communication result is Peng and Wu~\cite{Split}.
 For $t\ge5$ equal quantum shares it gives every fixed rate below $(t-4)/t$ with exponential
@@ -427,6 +472,21 @@ A mesh decoder must move the bits of each intermediate word through bounded inte
 Sections~\ref{sec:header}--\ref{sec:decoders} give an inversion-free header, replace the
 random multipliers by two shears, count the traffic including exterior wires, and implement
 the resulting detecting channel.
+
+\paragraph{Quantum extraction and authentication.}
+Aggarwal, Chung, Lin and Vidick~\cite[Theorem 1]{ACLV} prove quantum
+security for Li's seeded non-malleable extractor. Boddu, Jain and
+Kapshikar~\cite[Lemma 1 and Theorems 3 and 5]{BJK} develop quantum
+alternating extraction and two-source extraction with one or several
+tamperings. The transfer arguments here keep the sender's copy and
+track the recipient's actual records in commuting algebras.
+Barnum, Cr\'epeau, Gottesman, Smith and Tapp~\cite[Protocol 5.2 and Theorem 4]{BCGST}
+combine quantum encryption with purity testing. Alagic and
+Majenz~\cite[Theorem 4.9]{AM} analyze keyed authentication with
+approximate unitary designs. Our public codes must justify the use
+of an independent key when the same circuit can affect both the
+header and the payload. For Theorem~\ref{thm:isometric} this also
+requires bounding interference between coherent header values.
 
 \paragraph{The ordered rank estimate and the header.}
 Peng and Wu~\cite{PWC} group equal answer tuples under a common marginal
@@ -643,7 +703,8 @@ norm (vector states already suffice), so separation gives the assertion.
 For a difference of normalized states the two masses consequently equal half the norm.
 We use only these properties of the positive and negative parts.
 
-For clarity we give the state comparison behind the alternation.
+We give the state comparison behind the alternation, following the
+retained-copy argument of~\cite[Lemma 1]{BJK} in the commuting setting.
 Each classical computation can be made reversible with a retained input copy.
 A send transmits a new copy and preserves all old records.
 Taking one von Neumann closure and its full commutant, the two laboratories may be enlarged
@@ -1890,6 +1951,24 @@ Exact recovery forces $k\le n$. This proves the capacity assertions.\hfill$\squa
 
 \subsection{Redundancy forced by product Paulis}\label{sec:rank}
 
+For comparison, Bergamaschi's Pauli manipulation detection (PMD)
+criterion~\cite[Definition 1.1 and (2)]{Berg} bounds the amplitude
+$\|\Pi P\Pi\|_\infty\le\epsilon_{\rm PMD}$ for every nonidentity
+Pauli label $P$, where $\Pi$ projects onto the code subspace.
+The probability of passing the subspace test is then at most
+$\epsilon_{\rm PMD}^2$. For a $q$-ary subspace of dimension $q^k$,
+Ichikawa and Yasunaga~\cite[Definition 1 and Theorem 1]{IY} prove
+\[
+ \epsilon_{\rm PMD}\ge
+ \sqrt{\frac{q^{n+k}-1}{q^{2n}-1}} .
+\]
+Here $\epsilon$ is the full diamond error in \eqref{eq:security}.
+Delivery and input-independent replacement are both permitted, so
+passing the test alone need not distinguish the channel from its
+simulator. We use the same Pauli averaging identity but test the
+suboutput orthogonal to the Bell state and account for the encoder
+rank, including mixed encodings.
+
 \begin{proposition}[Encoder rank and redundancy]\label{prop:rank} Let $d=2^k$, $D_{\rm phys}=2^n$
 and $s_*=n-k$. For any exactly correct code, let $r_*$ be the Kraus rank of the encoder.
 For security against just the tensor products of single-qubit Paulis we have
@@ -1902,7 +1981,9 @@ Here $[x]_+=\max(x,0)$. No locality assumption on the honest algorithms is neede
 
 \end{proposition}
 
-\begin{proof} Dilate the encoder and decoder by isometries.
+\begin{proof} We recall the orthogonal-range representation of reversible
+channels~\cite[Theorem 2.1]{NS} in a form that keeps the decoder
+environment. Dilate the encoder and decoder by isometries.
 Their composition with both environments retained maps $|\psi\rangle$ to $\iota|\psi\rangle$
 tensored with a fixed vector in the two environments.
 This holds on a basis by purity of the decoded output and on all superpositions by linearity.
@@ -3232,30 +3313,41 @@ the message half. Let $P$ be the accepting Bell projector and $\Pi$ the acceptin
 projection. Put
 \[
  f=\operatorname{Tr}(P J),\qquad b_0=\operatorname{Tr}(\Pi\mu),\qquad
- c=\frac{m^2 f-b_0}{m^2-1},\qquad
- \Delta=\sup_U\| L_\Phi\operatorname{Ad}_U-
-            \operatorname{Ad}_{U\oplus1} L_\Phi\|_\diamond ,
+ c=\frac{m^2 f-b_0}{m^2-1}.
 \]
-where one may take $U$ from the finite Clifford group with scalar phases $1,-1$ also averaged. For
-$\nu(\Phi)$ as in \eqref{eq:criterion}, we have
+Let $\mathcal C$ be a finite Clifford lift consisting of one pair
+$\pm U$ per projective Clifford. Define
+\[
+ \begin{gathered}
+ D(U)=\| L_\Phi\operatorname{Ad}_U-
+            \operatorname{Ad}_{U\oplus1} L_\Phi\|_\diamond,\\
+ \Delta_{\rm all}=\sup_{U\in\mathrm U(m)}D(U),\qquad
+ \Delta_{\rm Cl}=\max_{U\in\mathcal C}D(U).
+ \end{gathered}
+\]
+The finite maximum can be strictly smaller than the unrestricted supremum.
+With $\nu=\nu(\Phi)$ as in \eqref{eq:criterion}, we have
 \begin{equation}\label{eq:centered}
- \Delta\le4\nu(\Phi),\qquad (-c)_+\le2\nu(\Phi),
- \qquad \nu(\Phi)\le3\Delta+6(-c)_+ .
+ \Delta_{\rm Cl}\le\Delta_{\rm all}\le4\nu,\qquad (-c)_+\le2\nu,
+ \qquad \nu\le3\Delta_{\rm Cl}+6(-c)_+ .
 \end{equation}
 Thus existence of a code is equivalent, at matching asymptotic rate and vanishing error, to
 simultaneous bounds on a \emph{centered covariance test} and a scalar Bell statistic for the same
 public encoding and readout. There is no optimization over a replacement state in these two tests.
 
-Indeed twirl $L_\Phi$ by input conjugation and inverse output conjugation. Scalar signs remove the
+Indeed average over the signed Clifford lift by input conjugation and
+inverse output conjugation of $L_\Phi$. Scalar signs remove the
 off-diagonal failure blocks. Pauli signs make the message action diagonal on traceless Paulis and
 force any scalar output on them to vanish. Cliffords act transitively on nonidentity Pauli labels,
 by single-qubit basis changes and controlled additions. The input identity is killed by centering.
 The twirl is therefore $c(\iota-R_{\iota(\tau)})$, with its coefficient determined by the Bell
-overlap. Its norm difference from $L_\Phi$ is at most $\Delta$. Centering changes norm differences
-by at most a factor two. Ideal channels have zero defect and scalar $p\ge0$. Evaluating $m^2
+overlap. Its norm difference from $L_\Phi$ is at most $\Delta_{\rm Cl}$
+by convexity and unitary invariance. Centering costs at most a factor two
+on differences, and subtracting the two compositions costs at most another
+factor two for every unitary. Ideal channels have zero defect and scalar $p\ge0$. Evaluating $m^2
 f-b_0$ on a difference gives absolute coefficient at most $(m^2+1)/(m^2-1)$ times its diamond
 norm. These give the first two estimates. Conversely $c\le1$ since $f\le b_0$. Put $p=\max(c,0)$,
-$\theta=\mu-p\iota(\tau)$. The comparison $p\iota+R_\theta$ costs $e\le\Delta+2(-c)_+$, but
+$\theta=\mu-p\iota(\tau)$. The comparison $p\iota+R_\theta$ costs $e\le\Delta_{\rm Cl}+2(-c)_+$, but
 $\theta$ could be indefinite. Its trace is $1-p\ge0$, so there are at most $m$ negative
 eigenvalues. Split an orthonormal negative eigenbasis into two groups of at most $m-1$ vectors
 each. For each group take a unit input perpendicular to all its projected accepting vectors. The
@@ -3264,6 +3356,22 @@ positive and both operators have trace one, this mass is at most $e/2$. The tota
 at most $e$. Keeping only the positive part and scaling it to trace $1-p$ costs at most $2e$,
 proving \eqref{eq:centered}.
 
+\paragraph{A strict gap on one qubit.}
+Measure along $v=(2,-1,0)/\sqrt5$ and prepare the corresponding
+sign eigenstate along $a=(1,2,3)/\sqrt{14}$, with no failure.
+For the rotation $R$ induced by $U$, the difference kills the identity
+and has Bloch matrix $M=a(R^{\mathsf T}v)^{\mathsf T}-(Ra)v^{\mathsf T}$.
+Proper rotations reduce it to $\operatorname{diag}(s,t,0)$ with
+$s\ge t\ge0$. The four Pauli conjugation coefficients are
+$(s+t,s-t,-s+t,-s-t)/4$ with absolute sum $s$, attained in trace
+norm on a state along the first axis. Thus $D(U)=s$.
+For $u=a^{\mathsf T}Ra$ and $w=v^{\mathsf T}Rv$ the two largest squared
+singular values have sum $2(1-uw)$ and product $(1-u^2)(1-w^2)$,
+so $s^2=1-uw+|u-w|$. A half-turn about $a$ gives $s=2$ since
+$a\perp v$. Enumerating the 24 orientation-preserving signed
+permutations gives $\Delta_{\rm Cl}^2=243/70<4=\Delta_{\rm all}^2$.
+
+\paragraph{Efficient Bell test.}
 There is also an efficient version for computational comparisons at growing $k$. Run $\Phi$ once
 on half of a Bell pair and test $P$. On success request the unchanged message, otherwise use the
 output marginal of the failed test literally. This is a channel of the ideal form, with identity
@@ -3309,8 +3417,9 @@ capability, the usual language separation follows. With a promise predicate one 
 corresponding promise-class conclusion.
 \item Conversely, the measurement lower bound by itself does not supply a code. For example, one
 can hide the value of a bit in two distributions while a fixed simple permutation exchanges their
-supports. The next subsection gives the construction. For statistical security both quantities in
-\eqref{eq:centered} must tend to zero uniformly, and this condition suffices. For computational
+supports. The next subsection gives the construction. By \eqref{eq:centered},
+statistical security is equivalent to uniform convergence of both
+$\Delta_{\rm Cl}$ and $(-c)_+$ to zero. For computational
 security the explicit Bell experiment gives an equivalent negligible-advantage test under the
 growth condition above. An advantage of inverse-polynomial order is compatible with vanishing
 statistical error but violates a negligible computational tolerance. Both criteria concern
@@ -4019,7 +4128,22 @@ one block. For the column $U$ above define
 with $r>0$. Write $W_h,W_l$ for the columns with blocks $P_h W_y,P_l W_y$. Unfolding the copy
 index yields $U=U_h+U_l$. Both prepared columns have norm at most one. The high column first
 prepares $W_h$, then acts on $X,\widetilde X,B$, leaving $Y$ alone, by the row $K$ with $x$-block
-$\sqrt{d_X}(\langle x|\otimes I)P_h$. Indeed $P_h^2=P_h$. We have
+$K_x=\sqrt{d_X}(\langle x|_{\widetilde X}\otimes I)P_h$.
+For later use distinguish the internal copy $\widetilde X$ from an
+external label $C$. With $W_{h,y}=P_hW_y$ the amplitude identity is
+\begin{equation*}\tag{EL}\label{eq:external-label}
+ \begin{aligned}
+ K_x W_{h,y}
+   &=\sqrt{d_X}(\langle x|_{\widetilde X}\otimes I)P_h^2 W_y
+     =\sqrt{d_X}(\langle x|_{\widetilde X}\otimes I)W_{h,y},\\
+ d_X^{-1/2}\sum_x |x\rangle_C\otimes K_x W_{h,y}
+   &=(R_{\widetilde X\to C}\otimes I)W_{h,y},
+ \end{aligned}
+\end{equation*}
+where $R_{\widetilde X\to C}=\sum_x |x\rangle_C\langle x|_{\widetilde X}$
+just renames the index. This is an equality before any label filter.
+The spectral projection can act on $\widetilde X$ and need not commute
+with its basis projections. We have
 \begin{equation}\label{eq:column}
  KK^*=d_X\operatorname{Tr}_{\widetilde X}P_h
  \le (d_X/d_Y)2^r\operatorname{Tr}_{\widetilde X}M
@@ -4445,26 +4569,32 @@ For empty return the same formulas with $d_Y=1$ apply. The accepting isometry at
 \eqref{eq:outer} on either return by \eqref{eq:margins}. Crucially it is fixed, even though the
 labels specifying which branch to use are still to be tested.
 
-The following details explain the order of comparisons. Purify each uniform label by a copy. After
-insertion of these Bell halves a local column becomes the prepared column $W$ of
-Section~\ref{sec:single-block}. The low component on Alice, with Bob's whole prepared column, has
+Purifying each uniform label gives the prepared column $W$ of
+Section~\ref{sec:single-block}. Before any diagonal tests, use
+\eqref{eq:external-label} on each side with separate external labels
+$C_A,C_B$. In the actual column the corresponding identity is
+$d_X^{-1/2}\sum_x |x\rangle_C\otimes U_{yx}
+=(R_{\widetilde X\to C}\otimes I)W_y$ in the local notation there.
+Thus the actual and two-high amplitudes use the same final label
+coordinates. Their difference can first be bounded without filters.
+The low component on Alice, with Bob's whole prepared column, has
 accepted norm at most $2^{-r_*/2}$ by \eqref{eq:split-bound}. The low component on Bob, with
 Alice's high prepared column, has the same bound since the other prepared column is contractive
 and can be applied first by commutation. Their sum is exactly the difference from the two-high
-column. The original labels can be read on the untouched purifying copies, so even after the split
-the later filters are contractions on those copies and on the work, commuting with the fixed
-accepting decoder. Retain local duplicates if a measured label is to be dephased. Thus these
+column. Now apply the same diagonal contractions on $C_A,C_B$ and the
+work to both amplitudes. They commute with the fixed accepting decoder.
+No filter is moved through a spectral projection. Retain local duplicates
+if a measured label is to be dephased. Thus these
 estimates hold with the square roots of either weight \eqref{eq:filters} and with the full success
 predicate inserted. The two prepared high columns are contractions as well. The total expectation
 error for both sides of \eqref{eq:filters} from deleting the low components is at most $8\cdot
 2^{-r_*/2}$.
 
-Now \emph{unfold} the two high columns. The raw label copy used to define $W_h$ in
-\eqref{eq:column} is an internal copy. When unfolding, the external label purification is left
-untouched. Equivalently feed independent classical $X,Y$ to the rows $K_A,K_B$ after the
-preparation, keeping the classical originals for \eqref{eq:filters}. This is the same averaged
-state because the external copies are tested diagonally. The identity for amplitudes follows from
-$P_h^2=P_h$. In this representation the two high preparations, including all payload returns, have
+In the unfolded expression on the left of the second line of
+\eqref{eq:external-label}, diagonal testing of the external labels gives
+the same expectation as feeding independent classical $X,Y$ to the rows
+$K_A,K_B$ after preparation and keeping the originals for \eqref{eq:filters}.
+In this representation the two high preparations, including all payload returns, have
 no dependence on either fresh label. The remaining rows never touch these returns. Their norms are
 at most $2^{r_*/2}$ each. Divide by this bound and complete each contraction with a local failure
 outcome. At the end multiply the successful expectation by $2^{2r_*}$.
@@ -4915,7 +5045,9 @@ At fixed $\xi>0$ there are polynomial-size codes in this model with
  k\ge(1-\xi)n,\qquad
                  \epsilon\le 2^{-\Omega_{b,\xi}(n/s^8)}.
 \end{equation}
-A polynomial-time public sampler succeeds with probability at least $1-2^{-\Omega_{b,\xi}(s^8)}$.
+Supply the public sampler with $1^n$ and the depth budget $d$ (or $s$),
+or compute the budget in polynomial time from $1^n$. The sampler runs
+in polynomial time and succeeds with probability at least $1-2^{-\Omega_{b,\xi}(s^8)}$.
 The good description is fixed before tampering and the error bound refers to each good
 description. For a polynomial-time computable depth budget the choice is deterministic uniform
 when $s^8\log s=O(\log n)$. For general $s$ in \eqref{eq:public-list} the proof gives a nonuniform
@@ -6462,11 +6594,12 @@ only. A Hermitian contraction on decoded message and reference can
 then be tested there, leaving one Bell projection per wire in $Y$
 and the individual classical tests. This includes $Y=\varnothing$.
 The fixed transcript contributes terminals, with no extra control
-path to the exterior. Write
+path to the exterior. For each integer $r\ge1$ write
 \[
- d(v,l)=2^{-3l}+B^l\exp(-q_0v/8)
+ B_r=12^r,\qquad q_{0,r}=\frac{1}{16rB_r},\qquad
+ d_r(v,l)=2^{-3l}+B_r^l\exp(-q_{0,r}v/8)
 \]
-for the deletion error in \eqref{eq:thin}.
+for the constants and deletion error in \eqref{eq:thin} at that ancestor bound.
 
 \begin{lemma}[Opposite basis sectors]\label{lem:iso-cross}
 On each of $v\ge1$ wires in $I$ two unit vectors have opposite
@@ -6474,7 +6607,7 @@ computational basis values. Elsewhere, including on the reference,
 they are arbitrary. If each terminal has at most $r$ ancestors in $I$
 and the exterior factorization above applies, the absolute matrix
 element between these vectors of the accepted test for $h$ is at
-most $d(v,l)$ for every integer $l\ge1$.
+most $d_r(v,l)$ for every integer $l\ge1$.
 \end{lemma}
 
 \begin{proof}
@@ -6492,9 +6625,9 @@ even with an entangled prior. The sum of absolute coefficients
 therefore costs nothing on the retained terms.
 \end{proof}
 
-For fixed $r$, take $l=\lfloor q_0v/(32\ln B)\rfloor$ when $v$ is
-large. Then $B^l\exp(-q_0v/8)\le\exp(-3q_0v/32)$, whence
-$d(v,l)=2^{-\Omega_r(v)}$. This use of deletion allows a linear
+For fixed $r$, take $l=\lfloor q_{0,r}v/(32\ln B_r)\rfloor$ when $v$ is
+large. Then $B_r^l\exp(-q_{0,r}v/8)\le\exp(-3q_{0,r}v/32)$, whence
+$d_r(v,l)=2^{-\Omega_r(v)}$. This use of deletion allows a linear
 order in $v$ because every retained term vanishes exactly.
 
 \subsection{A finite bound for dephasing two labels}\label{sec:iso-finite}
@@ -6518,9 +6651,11 @@ in Section~\ref{sec:iso-terminal}. Require \eqref{eq:scatter-erasure}
 on the reachable corrected outputs for any choice of at most $T_0$
 active wires from the marker array or from one chunk's check cells.
 Let $D_*$ catalogues each contain at most $N_*$ sets of at most $s_*$
-physical input wires. Each transcript must have a single catalogue
-covering every possible terminal past for that transcript, independently
-of the layout label. For integers $j,r\ge1$ with $jr\le q$, put
+physical input wires. For each transcript choose one catalogue
+independently of the layout label. Every possible terminal past for
+that transcript must be contained in some set of this catalogue.
+For integers $j,r\ge1$ with $jr\le q$, use $d_r$ above for this same
+$r$ and put
 \[
  \begin{aligned}
  \rho&=\min\{1,(J_0+1)D_*\,[N_*(T_0s_*/A)^r]^j\},\\
@@ -6532,7 +6667,7 @@ accepted channel and its counterpart with $a,x$ dephased at the
 input to the physical operation satisfies, for every integer $l\ge1$,
 \begin{equation}\label{eq:iso-finite}
  \Delta_{\rm coh}\le 2\sqrt{\rho}+\rho+
-        (A^q+J_0 2^m)\,2^{h_*}d(v_*,l).
+        (A^q+J_0 2^m)\,2^{h_*}d_r(v_*,l).
 \end{equation}
 \end{proposition}
 
@@ -6570,9 +6705,9 @@ rows. On each differing nonexceptional row choose one differing bit.
 The cell count bounds the number of these bits in any terminal past.
 There are again at least $v_*$ such bits.
 \end{enumerate}
-Since $d(v,l)$ is nonincreasing in $v$ for fixed $l$, summing over
+Since $d_r(v,l)$ is nonincreasing in $v$ for fixed $r,l$, summing over
 transcripts gives an absolute cross bound
-$\Lambda=2^{h_*}d(v_*,l)$ between normalized sectors in either case.
+$\Lambda=2^{h_*}d_r(v_*,l)$ between normalized sectors in either case.
 
 For an input purification, remove the bad layout components from
 the vector without renormalizing. Their squared norm is at most
@@ -6874,6 +7009,13 @@ obstruction and two exact approximation bounds. Their scope is the
 architecture and the proof steps used above.
 
 \subsection{Full reach and the quantifiers at the endpoint}\label{sec:iso-endpoint}
+
+The spectrum assertion below is the qubit case of Nayak and Sen's
+characterization of reversible channels~\cite[Theorem 2.1]{NS}.
+Their fixed ancillary state can be mixed. Its spectral decomposition
+gives the orthogonal ranges used in Proposition~\ref{prop:rank}.
+The Gram identity in the proof is the exact error-correction
+condition of Knill and Laflamme~\cite[Theorem 3.2]{KL}.
 
 \begin{proposition}[Endpoint reachability and encoder spectra]\label{prop:iso-endpoint}
 At $n=b^j$ an arity-$b$ diagram of depth $j$ can have all $n$ inputs
@@ -7182,6 +7324,11 @@ for a common trace-one density $R_0$. A classical refinement at the conditioning
 most its length by tensoring the witness with a uniform density. A new quantum wire of dimension
 $d$ costs $2\log d$ by pinching into $d$ diagonal blocks and bounding each by the partial trace.
 
+For the finite-dimensional quantum leftover hash lemma, including
+almost two-universal hashing, see Tomamichel, Schaffner, Smith and
+Renner~\cite[Theorems 6--7]{TSSR}. We give the collision estimate
+for a tracial register with the half trace distance convention.
+
 \begin{lemma}[Hashing against a tracial register]\label{lem:tracial-hash}
 A public independent hash to $\ell$ bits with pair collision probabilities at most $2^{-\ell}+a$
 gives half trace distance from uniform times the seed and side marginal at most
@@ -7262,6 +7409,11 @@ reciprocal retained mass. No infinite-dimensional SDP attainment
 is needed.
 
 \subsubsection{A linear grid and its rank guarantee}\label{sec:gridlinear}
+The use of overlapping seed sets and a bound on the advice from other
+outputs follows the quantum-proof Trevisan hybrid of De, Portmann,
+Vidick and Renner~\cite[Proposition 4.4 and Theorem 4.6]{DPVR}.
+Here the outputs are blocks and we also need rank bounds on subspaces.
+
 \begin{lemma}[Linear seeded extraction]\label{lem:gridlinear}
 For fixed positive fractions $a/n,b/n,\delta/n$ bounded away from
 zero, on input length $N\le4n$ it extracts $b$ bits at min-entropy
@@ -7997,6 +8149,12 @@ approximation of a normalized interactive tree by independently normalized leave
 
 \subsubsection{Precisely two additional bits}
 
+For antecedents of the two local outcome flags and the accounting
+of communication between sources, see the quantum measurement and
+communication models of Aggarwal, Boddu, Jain and
+Obremski~\cite[Definitions 3--4]{ABJO}. Here we keep the unnormalized
+successful functional when applying the commuting comparison.
+
 For a successful instrument with rows $A_{x',e}$ at $X$, complete it by the row
 \[
  A_{\rm fail}=(I-\sum_{x',e}A_{x',e}^*A_{x',e})^{1/2}
@@ -8701,6 +8859,11 @@ same laboratory. There we use \eqref{eq:qreport} on operations with Bell halves 
 \end{proof}
 
 \subsection{Purity tests on a single share}\label{sec:checks}
+The distinction between testing harmful Paulis and testing every
+nonidentity Pauli is the distinction between ordinary and strong
+purity testing~\cite[Definition 3]{BCGST}, \cite[Definitions 3.1--3.2]{Port}.
+We need the latter bound for each fixed Pauli in the independent experiment.
+
 We use Hermitian tensor Paulis $i^{x\cdot z}X^x Z^z$ with the exponent
 computed as an integer. They are orthonormal for normalized trace.
 The following local test will be applied after the header comparison.
@@ -8980,8 +9143,12 @@ Thus for $D_i=Z_i-d_*s_c$, with $x_\pm=\max(\pm x,0)$,
 \]
 Each child incurs the side entropy once. The failed cut gives $D_i\le g s_c$ outside mass $\eta$, and
 $\Pr[Z_i>s_c+u]\le 2^{-u}$ for $u\ge0$ by the total trace $2^{s_c}$. Hence $\E(D_i)_+\le (g+\eta)s_c+2$.
-On $[-\chi,2s_c]$ we have $D_i^2\le4s_c|D_i|$, and the upper tail beyond $2s_c$ is exponentially small in
-second moment after division by $s_c^2$. This gives mean squared deviation $O(g)$ on that scale. The
+The classical blocks of $\rho_{C_iE}$ sum to $\rho_E\le2^\chi I$,
+so each satisfies the same cap. Thus $Z_i\ge-\chi$ and $D_i\ge-\chi-d_*s_c$.
+On $[-\chi-d_*s_c,2s_c]$ we have $|D_i|\le4s_c$ since
+$d_*\le2$ and $\chi/s_c\le2g^2$. Thus $D_i^2\le4s_c|D_i|$ there.
+The upper tail beyond $2s_c$ is exponentially small in second moment
+after division by $s_c^2$. This gives mean squared deviation $O(g)$ on that scale. The
 extra $\chi/s_c=O(g^2)$ is absorbed uniformly over all stopping depths.
 
 For explicit constants we use the relative spectral law of Section~\ref{sec:linear}, in which the side
@@ -10057,7 +10224,8 @@ inequalities.
 Further tests enumerate small causal diagrams, lattice placements, alternating
 forms, list comparisons and conflict graphs. They check the signed Fourier
 coefficients of a short pad distribution, a rational instance of the operator
-comparison, Pauli syndromes, the Bell statistic, cut multiplicities, small
+comparison, Pauli syndromes, the Bell statistic, the strict one-qubit
+Clifford gap in Section~\ref{sec:covariance}, cut multiplicities, small
 copied-slot laws, tower fibers and parameter margins. A separate consistency
 check compares labels, citations and selected parameters with the source.
 
@@ -10067,12 +10235,13 @@ seed filters. They also test field shifts, limited independence,
 Bell contractions, the adaptive query, tag syndromes, the offset
 average on each record and the restriction of a twirled column.
 The isometry checks cover polynomial layouts, successive dephasing,
-recovery on matrix units, signed deletion, Bell tests, exact projection
+terminal catalogues selected by the returned key, recovery on matrix units,
+the failure flag with an entangled reference, signed deletion, Bell tests, exact projection
 distances, graph counting, field products, paired actions, tag and
 Pauli averages, parameter inequalities and endpoint reachability.
 The final group checks the equations shared by the isometry proof and
 the appendices, and the statements of the architectural bounds.
-In total the program reports 46 groups.
+The program prints the total only after all groups pass.
 
 The finite examples do not certify general operator inequalities, diamond norms,
 asymptotic error exponents or circuit depth. In particular, the reversible walk
@@ -10092,8 +10261,32 @@ Qian Peng and Peiwei Wu conceived the research program, formulated the algorithm
 \begingroup
 \small
 \phantomsection\addcontentsline{toc}{section}{References}
-\begin{thebibliography}{BDGMT}
+\begin{thebibliography}{BCGST}
 \setlength{\itemsep}{5pt plus 1pt minus 1pt}
+
+\bibitem[ABJ]{ABJ}
+Divesh Aggarwal, Naresh Goud Boddu and Rahul Jain.
+Quantum secure non-malleable codes in the split-state model.
+\emph{IEEE Transactions on Information Theory} \textbf{70}(1), 349--371 (2024).
+\doi{10.1109/TIT.2023.3328839}. \arx{2202.13354v3}.
+
+\bibitem[ABJO]{ABJO}
+Divesh Aggarwal, Naresh Goud Boddu, Rahul Jain and Maciej Obremski.
+Quantum measurement adversary.
+\emph{IEEE Transactions on Information Theory} \textbf{70}(1), 318--335 (2024).
+\doi{10.1109/TIT.2023.3313149}. \arx{2106.02766v2}.
+
+\bibitem[ACLV]{ACLV}
+Divesh Aggarwal, Kai-Min Chung, Han-Hsuan Lin and Thomas Vidick.
+A quantum-proof non-malleable extractor.
+In \emph{EUROCRYPT 2019}, LNCS \textbf{11477}, 442--469 (2019).
+\doi{10.1007/978-3-030-17656-3_16}. \arx{1710.00557v2}.
+
+\bibitem[AM]{AM}
+Gorjan Alagic and Christian Majenz.
+Quantum non-malleability and authentication.
+In \emph{CRYPTO 2017}, LNCS \textbf{10402}, 310--341 (2017).
+\doi{10.1007/978-3-319-63715-0_11}. \arx{1610.04214v3}.
 
 \bibitem[BDGMT]{BDGMT}
 Marshall Ball, Dana Dachman-Soled, Siyao Guo, Tal Malkin and Li-Yang Tan.
@@ -10106,6 +10299,12 @@ Marshall Ball, Dana Dachman-Soled, Mukul Kulkarni and Tal Malkin.
 Non-malleable codes for bounded depth, bounded fan-in circuits.
 In \emph{EUROCRYPT 2016}, LNCS \textbf{9666}, 881--908 (2016).
 \doi{10.1007/978-3-662-49896-5_31}. \eprint{2016/307}.
+
+\bibitem[BCGST]{BCGST}
+Howard Barnum, Claude Cr\'epeau, Daniel Gottesman, Adam Smith and Alain Tapp.
+Authentication of quantum messages.
+In \emph{FOCS 2002}, 449--458 (2002).
+\doi{10.1109/SFCS.2002.1181969}. \arx{quant-ph/0205128v1}.
 
 \bibitem[BBJ]{BBJ}
 Rishabh Batra, Naresh Goud Boddu and Rahul Jain.
@@ -10121,8 +10320,11 @@ In \emph{EUROCRYPT 2024}, LNCS \textbf{14653}, 404--433 (2024).
 
 \bibitem[BB]{BB}
 Thiago Bergamaschi and Naresh Goud Boddu.
-On split-state quantum tamper detection and non-malleability.
-\arx{2311.16009v2} (2025).
+On split-state quantum tamper detection.
+In \emph{ASIACRYPT 2025}, LNCS \textbf{16252}, 165--192 (2025).
+\doi{10.1007/978-981-95-5125-5_6}.
+Preprint titled \emph{On Split-State Quantum Tamper Detection and Non-Malleability},
+\arx{2311.16009v2}.
 
 \bibitem[BGJR]{BGJR}
 Naresh Goud Boddu, Vipul Goyal, Rahul Jain and Jo\~ao Ribeiro.
@@ -10130,11 +10332,16 @@ Split-state non-malleable codes and secret sharing schemes for quantum messages.
 \emph{IEEE Transactions on Information Theory} \textbf{71}(4), 2838--2871 (2025).
 \doi{10.1109/TIT.2025.3530385}. \arx{2308.06466v2}.
 
+\bibitem[BJK]{BJK}
+Naresh Goud Boddu, Rahul Jain and Upendra Kapshikar.
+Quantum secure non-malleable extractors.
+Contributed talk at \emph{TQC 2022}. \arx{2109.03097v5} (2024).
+
 \bibitem[BHH]{BHH}
 Fernando G. S. L. Brand\~ao, Aram W. Harrow and Micha\l{} Horodecki.
 Local random quantum circuits are approximate polynomial-designs.
 \emph{Communications in Mathematical Physics} \textbf{346}(2), 397--434 (2016).
-\doi{10.1007/s00220-016-2706-8}. \arx{1208.0692}.
+\doi{10.1007/s00220-016-2706-8}. \arx{1208.0692v4}.
 
 \bibitem[BY]{BY}
 Jean Bourgain and Amir Yehudayoff.
@@ -10150,8 +10357,11 @@ On computing the determinant in small parallel time using a small number of proc
 
 \bibitem[BKR1]{BKRdet}
 Anne Broadbent, Upendra Kapshikar and Denis Rochette.
-Towards universal quantum tamper detection.
-\arx{2509.12986v1} (2025).
+Toward universal quantum tamper detection.
+\emph{IEEE Transactions on Information Theory} \textbf{72}(12), 9303--9323 (2026).
+\doi{10.1109/TIT.2026.3713398}.
+Preprint titled \emph{Towards Universal Quantum Tamper Detection},
+\arx{2509.12986v1}.
 
 \bibitem[BKR2]{BKR}
 Anne Broadbent, Upendra Kapshikar and Denis Rochette.
@@ -10171,6 +10381,12 @@ Interleaved Tampering and More},
 Kuan Cheng and Ruiyang Wu.
 Matrix Samplers and Quantum-Proof Extractors: Their Correspondence and Almost-Optimal Constructions.
 \arx{2610.37122v2} (2026).
+
+\bibitem[DPVR]{DPVR}
+Anindya De, Christopher Portmann, Thomas Vidick and Renato Renner.
+Trevisan's extractor in the presence of quantum side information.
+\emph{SIAM Journal on Computing} \textbf{41}(4), 915--940 (2012).
+\doi{10.1137/100813683}. \arx{0912.5514v3}.
 
 \bibitem[FKKS]{FKKS}
 Cody Freitag, Ilan Komargodski, Manu Kondapaneni and Jad Silbak.
@@ -10196,6 +10412,24 @@ A reduction method for noncommutative $L_p$-spaces and applications.
 \emph{Transactions of the American Mathematical Society} \textbf{362}(4), 2125--2165 (2010).
 \doi{10.1090/S0002-9947-09-04935-6}. \arx{0806.3635v2}.
 
+\bibitem[IY]{IY}
+Keiya Ichikawa and Kenji Yasunaga.
+Lower bounds on Pauli manipulation detection codes.
+\emph{IEEE Transactions on Information Theory} \textbf{72}(7), 4926--4929 (2026).
+\doi{10.1109/TIT.2026.3686419}. \arx{2504.00357v2}.
+
+\bibitem[KL]{KL}
+Emanuel Knill and Raymond Laflamme.
+Theory of quantum error-correcting codes.
+\emph{Physical Review A} \textbf{55}(2), 900--911 (1997).
+\doi{10.1103/PhysRevA.55.900}. \arx{quant-ph/9604034v1}.
+
+\bibitem[NS]{NS}
+Ashwin Nayak and Pranab Sen.
+Invertible quantum operations and perfect encryption of quantum states.
+\emph{Quantum Information and Computation} \textbf{7}(1--2), 103--110 (2007).
+\doi{10.26421/QIC7.1-2-6}. \arx{quant-ph/0605041v4}.
+
 \bibitem[NSY]{NSY}
 Barak Nehoran, Joseph Slote and Henry Yuen.
 All unitaries have constant depth quantum circuits.
@@ -10212,15 +10446,23 @@ Exact Capacities and Pure-Exponential Error for Quantum Split-State
 Non-Malleable Codes against Commuting Operators.
 Version 3.0.0, Zenodo (2026). \doi{10.5281/zenodo.25834184}.
 
+\bibitem[Por]{Port}
+Christopher Portmann.
+Quantum authentication with key recycling.
+In \emph{EUROCRYPT 2017}, LNCS \textbf{10212}, 339--368 (2017).
+\doi{10.1007/978-3-319-56617-7_12}. \arx{1610.03422v2}.
+
 \bibitem[SHH]{SHH}
 Thomas Schuster, Jonas Haferkamp and Hsin-Yuan Huang.
 Random unitaries in extremely low depth.
-\arx{2407.07754v2} (2025).
+\emph{Science} \textbf{389}(6755), 92--96 (2025).
+\doi{10.1126/science.adv8590}. \arx{2407.07754v2}.
 
 \bibitem[SN]{SN}
 Kyosuke Sekii and Takashi Nishide.
 One-Time Memories Secure against Depth-Bounded Quantum Circuits.
-\eprint{2025/2319} (2025).
+In \emph{INDOCRYPT 2025}, LNCS \textbf{16372}, 365--389 (2025).
+\doi{10.1007/978-3-032-13301-4_16}. \eprint{2025/2319}.
 
 \bibitem[Sta]{Sta}
 Lev Stambler.
@@ -10237,6 +10479,12 @@ Ivan G. Todorov and Lyudmila Turowska.
 Quantum no-signalling correlations and non-local games.
 \emph{Communications in Mathematical Physics} \textbf{405}(6), article 141 (2024).
 \doi{10.1007/s00220-024-05001-x}. \arx{2009.07016v1}.
+
+\bibitem[TSSR]{TSSR}
+Marco Tomamichel, Christian Schaffner, Adam Smith and Renato Renner.
+Leftover hashing against quantum side information.
+\emph{IEEE Transactions on Information Theory} \textbf{57}(8), 5524--5535 (2011).
+\doi{10.1109/TIT.2011.2158473}. \arx{1002.2436v1}.
 \end{thebibliography}
 \endgroup
 \end{document}

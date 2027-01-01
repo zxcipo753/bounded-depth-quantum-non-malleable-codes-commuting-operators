@@ -36,4 +36,10 @@ preferred-citation:
       family-names: Wu
       orcid: "https://orcid.org/0009-0008-3096-1669"
   year: 2026
+  version: "1.2.0"
+  doi: "10.5281/zenodo.25836149"
+  notes: >-
+    First released December 31, 2026 and revised January 1, 2027.
+    The DOI covers all editions. The archived editions are v1.0.0
+    (10.5281/zenodo.25836150) and v1.1.0 (10.5281/zenodo.25840111).
   url: "https://github.com/zxcipo753/bounded-depth-quantum-non-malleable-codes-commuting-operators"

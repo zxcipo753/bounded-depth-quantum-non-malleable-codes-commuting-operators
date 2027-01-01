@@ -30,6 +30,16 @@
   ],
   "related_identifiers": [
     {
+      "identifier": "10.5281/zenodo.25840111",
+      "scheme": "doi",
+      "relation": "isNewVersionOf"
+    },
+    {
+      "identifier": "10.5281/zenodo.25836150",
+      "scheme": "doi",
+      "relation": "isNewVersionOf"
+    },
+    {
       "identifier": "10.5281/zenodo.25834184",
       "scheme": "doi",
       "relation": "references"
