@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Exact finite checks for bounded-depth quantum non-malleable codes.
 
-The arithmetic tests run with the Python standard library alone. The
-manuscript consistency checks use the adjacent main.tex.
+All 33 general groups and 13 isometry groups use only the Python standard
+library. The manuscript consistency checks read the adjacent main.tex.
 
 Unbounded-algebra and asymptotic arguments remain analytic. Python integers
 encode both finite words and exponents. No enormous Hilbert space is built.
@@ -32,7 +32,7 @@ encode both finite words and exponents. No enormous Hilbert space is built.
 from collections import Counter
 from fractions import Fraction as F
 from itertools import combinations, permutations, product
-from math import ceil, comb, factorial, gcd
+from math import ceil, comb, factorial, gcd, prod
 from pathlib import Path
 import re
 
@@ -314,13 +314,13 @@ def six_queries():
             y = [v for v in maps(a,x) if v!=x]
             assert len(y) == len(set(y))
     for a,b in permutations(indices,2):
-        todo, seen = [(0,0)], {(0,0)}
-        while todo:
-            x,y = todo.pop()
+        frontier, seen = [(0,0)], {(0,0)}
+        while frontier:
+            x,y = frontier.pop()
             for p in zip(maps(a,x),maps(b,y)):
                 if p not in seen:
                     seen.add(p)
-                    todo.append(p)
+                    frontier.append(p)
         assert len(seen)==256
     assert 128-63 >= 1 and 18 + 40 < 128
     assert 4096//2-20 > 900
@@ -1837,16 +1837,502 @@ def check_exponents():
     return "%d rational depths including c=1023/1024, simultaneous budgets" % len(cases)
 
 
+# Coherent isometries and architectural bounds.
+def bit_dot(x, y):
+    return bits(x & y) % 2
+
+
+class TabulatedField:
+    """Small fields with cached products and inverses for exhaustive enumeration."""
+
+    def __init__(self, modulus):
+        self.modulus = modulus
+        self.size = 1 << (modulus.bit_length() - 1)
+        self.elements = range(self.size)
+        self.table = [[self.multiply(x, y) for y in self.elements] for x in self.elements]
+        self.inv = [0] + [self.table[x].index(1) for x in range(1, self.size)]
+
+    def multiply(self, x, y):
+        answer = 0
+        while y:
+            if y & 1:
+                answer ^= x
+            x <<= 1
+            if x & self.size:
+                x ^= self.modulus
+            y >>= 1
+        return answer
+
+    def mul(self, x, y):
+        return self.table[x][y]
+
+    def trace(self, x):
+        answer = 0
+        for _ in range(self.size.bit_length() - 1):
+            answer ^= x
+            x = self.mul(x, x)
+        check(answer in (0, 1), "absolute trace")
+        return answer
+
+    def evaluate(self, coefficients, x):
+        answer = 0
+        for a in reversed(coefficients):
+            answer = self.mul(answer, x) ^ a
+        return answer
+
+    def recover(self, pairs, x):
+        total = 0
+        for i, v in pairs:
+            for j, _ in pairs:
+                if i != j:
+                    v = self.mul(v, self.mul(x ^ j, self.inv[i ^ j]))
+            total ^= v
+        return total
+
+
+F4 = TabulatedField(0b111)
+F8 = TabulatedField(0b1011)
+F16 = TabulatedField(0b10011)
+
+
+def layouts():
+    """Every three selected rows recover the polynomial, also after translation."""
+    f, points = F8, range(6)
+    words = [tuple(f.evaluate(a, i) for i in points) for a in product(f.elements, repeat=3)]
+    for rows in combinations(points, 3):
+        counts = Counter(tuple(w[i] ^ 5 for i in rows) for w in words)
+        check(len(counts) == 8 ** 3 and max(counts.values()) == 1, "translated independence")
+        for w in words[::31]:
+            samples = [(i, w[i]) for i in rows]
+            check(tuple(f.recover(samples, x) for x in points) == w, "marker recovery")
+    check(min(sum(x != 0 for x in w) for w in words[1:]) == 4, "marker distance")
+    # Disjoint witnesses can use different terminals with unequal row intersections.
+    hits = [{0, 4, 7}, {3, 5}, {0, 1, 2, 4}]
+    count = sum(all((w[i] ^ 3) in a for i, a in enumerate(hits)) for w in words)
+    check(count == prod(map(len, hits)), "joint witness counting")
+    # Small chunk of 5 bits, including padding to a whole number of symbols.
+    code = [tuple(f.evaluate((x & 7, x >> 3), i) for i in points) for x in range(32)]
+    for x, y in combinations(range(32), 2):
+        differing = [u ^ v for u, v in zip(code[x], code[y]) if u != v]
+        check(len(differing) >= 5, "symbol distance")
+        check(all(h & (h & -h) for h in differing), "one distinguishing bit per hit row")
+    for w in words:
+        for a in w:
+            check(len({a ^ j for j in range(5)}) == 5, "check-cell collision")
+
+
+def pinching():
+    """A small coherent header with correlated legal chunks and layout-dependent cells."""
+    f = F4
+    sectors = []
+    for a in product(f.elements, repeat=2):
+        col = [f.evaluate(a, i) for i in f.elements]
+        markers = sum(1 << (4*i + col[i]) for i in f.elements)
+        # A third, redundant header bit models a restriction on legal strings.
+        for u, v in product(range(2), repeat=2):
+            labels = (u, v, u ^ v)
+            checks = sum(bit << (4*i + (col[i] ^ j))
+                         for i in f.elements for j, bit in enumerate(labels))
+            header = sum(bit << j for j, bit in enumerate(labels))
+            physical = markers | (checks << 16) | (header << 32)
+            sectors.append(((a,) + labels, physical))
+    count = len(sectors)
+    check(len(set(word for _, word in sectors)) == count, "orthogonal label sectors")
+    full = (1 << 35) - 1
+
+    def element(x, y, mask):
+        # Project the selected wires onto plus and leave all other wires untouched.
+        return F(0) if (x ^ y) & ~mask else F(1, 1 << bits(mask))
+
+    contributions = [F(0) for _ in range(5)]
+    for key_i, x in sectors:
+        for key_j, y in sectors:
+            value = element(x, y, full)
+            for t in range(5):
+                if key_i[:t] == key_j[:t]:
+                    contributions[t] += value
+            if x != y:
+                if key_i[0] != key_j[0]:
+                    witness = x & ~y & 0xffff
+                    check(bits(witness) >= 3, "ket marker support")
+                else:
+                    j = next(k for k in range(3) if key_i[1+k] != key_j[1+k])
+                    a = key_i[0]
+                    witness = sum(1 << (16 + 4*i + (f.evaluate(a, i) ^ j)) for i in f.elements)
+                    check(witness & (x ^ y) == witness, "chunk support")
+                for k in range(32):
+                    if (witness >> k) & 1:
+                        check(element(x, y, full ^ (1 << k)) == 0, "omitted cross term")
+    check(contributions == [F(count * m, 1 << 35) for m in (64, 4, 2, 1, 1)],
+            "sequential dephasing including the dependent chunk")
+    check(contributions[0] > contributions[-1], "coherence need not vanish exactly")
+
+
+def coherent_recovery():
+    """A four-qubit CSS data isometry with a coherent binary header."""
+    f = F4
+    reps = (0, 3, 5, 6)
+    columns = [dict() for _ in reps]
+    for a in product(f.elements, repeat=2):
+        col = tuple(f.evaluate(a, i) for i in f.elements)
+        marker = tuple(1 << site for site in col)
+        inverse = [(i, marker[i].bit_length()-1) for i in range(2)]
+        # Two values determine the exact input coefficients over characteristic two.
+        a0 = f.recover(inverse, 0)
+        a1 = f.recover(inverse, 1) ^ a0
+        check((a0, a1) == a, "reversible layout uncomputation")
+        for address, word, auxiliary in product(range(2), repeat=3):
+            slots = [0, 0]
+            slots[address] = word
+            raw = tuple([address, address]+slots+[auxiliary])
+            check((raw[0], raw[2+raw[0]], raw[4]) == (address, word, auxiliary),
+                    "tuple recovery including zero selected words")
+            x = sum(bit << i for i, bit in enumerate(raw))
+            chunks = (x & 3, (x >> 2) & 3, x >> 4)
+            checks = tuple(sum(ch << (2*(col[i] ^ j)) for j, ch in enumerate(chunks))
+                           for i in f.elements)
+            shift, phase = x & 15, (3*x) & 15
+            for m, rep in enumerate(reps):
+                for u in (rep, rep ^ 15):
+                    y = u ^ shift
+                    branch = (marker, checks, x, y)
+                    check(branch not in columns[m], "physical branch collision")
+                    columns[m][branch] = (-1)**bit_dot(phase, y)
+    norm2 = 2 * 4**2 * 2**3
+    for i, j in product(range(4), repeat=2):
+        overlap = sum(c*columns[j].get(b, 0) for b, c in columns[i].items())
+        check(overlap == norm2 * (i == j), "isometry Gram identity")
+
+    # Contract V_x^* on the data. Each returned logical amplitude has a common
+    # denominator sqrt(2*norm2). Trace out markers, cells and the measured header.
+    decoded = []
+    for enc in columns:
+        states = {}
+        for (marker, checks, x, y), amp in enc.items():
+            u = y ^ (x & 15)
+            logical = reps.index(min(u, u ^ 15))
+            state = states.setdefault((marker, checks, x), [0]*4)
+            state[logical] += amp * (-1)**bit_dot((3*x) & 15, y)
+        decoded.append(states)
+    for i, j, u, v in product(range(4), repeat=4):
+        val = sum(vec[u] * decoded[j][key][v] for key, vec in decoded[i].items())
+        check(val == 2*norm2*int((i, j) == (u, v)), "DE on logical matrix units")
+
+
+def deletion():
+    # Exact extrapolation for overlapping annotations, including the empty annotation.
+    v, r = 5, 2
+    annotations = [0, 1, 3, 6, 12, 24, 17]
+    B = 12**r
+    q0 = F(1, 16*r*B)
+    for order in (1, 2, 3):
+        m = r*order
+        nodes = [q0 * F(m+j, m) for j in range(m+1)]
+        coeff = [prod(-y/(x-y) for y in nodes if y != x) for x in nodes]
+        check(sum(map(abs, coeff)) <= B**order, "interpolation cost")
+        for k in range(m+1):
+            check(sum(a*x**k for a, x in zip(coeff, nodes)) == int(k == 0), "Lagrange")
+        # For each deletion mask store the signed bits before discarding the low tail.
+        w = [sum(a*x**k*(1-x)**(v-k) for a, x in zip(coeff, nodes)) for k in range(v+1)]
+        for pattern in range(1 << len(annotations)):
+            failed = [t for j, t in enumerate(annotations) if (pattern >> j) & 1]
+            raw, truncated = F(0), F(0)
+            for mask in range(1 << v):
+                if all(mask & t for t in failed):
+                    raw += w[bits(mask)]
+                    # Fixed deletion vector, expose just the first still unhit failure.
+                    seen = 0
+                    for _ in range(order):
+                        t = next((t for t in failed if not (mask & seen & t)), None)
+                        if t is None:
+                            break
+                        seen |= t
+                    if all(mask & seen & t for t in failed):
+                        truncated += w[bits(mask)]
+            check(truncated == int(not failed), "decision-tree degree")
+            check(abs(raw-truncated) <= (2*r*q0*B)**order, "node truncation error")
+        # This bound is on the actual dropped signed mass, before a tail estimate.
+        for x in nodes:
+            tail = sum(comb(v, k)*x**k*(1-x)**(v-k) for k in range(v+1) if k < q0*v/2)
+            check(tail <= 1/(1+q0*v/8), "binomial tail, rational relaxation")
+
+
+def bell_erasure():
+    # Four physical qubits with XXXX and ZZZZ checks. V has amplitude 1/sqrt(2).
+    code = [(x, x ^ 15) for x in (0, 3, 5, 6)]
+    for j in range(4):
+        def split(x):
+            rest = (x & ((1 << j)-1)) | ((x >> (j+1)) << j)
+            return (x >> j) & 1, rest
+        J = {}
+        for msg, col in enumerate(code):
+            for x in col:
+                bit, rest = split(x)
+                J[bit, msg] = rest
+        check(len(J) == len(set(J.values())) == 8, "J is isometric")
+        for m, n, a, b in product(range(4), range(4), range(2), range(2)):
+            # Twice the matrix element of V* (|a><b| tensor I) V.
+            hits = sum(split(x)[0] == a and split(y)[0] == b and split(x)[1] == split(y)[1]
+                       for x in code[m] for y in code[n])
+            check(hits == int(m == n and a == b), "erasure matrix units")
+        for x, y in product(range(16), repeat=2):
+            a, u = split(x)
+            b, v = split(y)
+            for m, n in product(range(4), repeat=2):
+                direct = int(x in code[m] and y in code[n])
+                factored = int(J[a, m] == u and J[b, n] == v)
+                check(direct == factored, "Bell test on all message matrix units")
+            # Four times the depolarization of the code projector.
+            tr = sum(int(J[c, m] == u and J[c, m] == v) for c in (0, 1) for m in range(4))
+            check((a == b)*tr == int(x == y), "depolarized projector")
+
+
+def projection_distance():
+    for r, g in ((1, 6), (2, 3), (3, 3)):
+        n = r*g
+        block = (1 << r)-1
+        shifts = [sum(((subset >> i) & 1)*block << (i*r) for i in range(g))
+                  for subset in range(1 << g)]
+        full = (1 << n)-1
+        check(shifts[-1] == full and full not in shifts[:-1], "full-support Pauli")
+        # The omitted term has constant absolute eigenvalue in the X basis.
+        for x in range(1 << n):
+            terms = [(-1)**bit_dot(x, mask) for mask in shifts]
+            target = F(sum(terms), 1 << g)
+            approx = F(sum(terms[:-1]), 1 << g)
+            check(target in {0, 1} and abs(target-approx) == F(1, 1 << g), "span distance")
+
+
+def graph_counting():
+    # Same-block separation by affine binary colorings.
+    for x, y in combinations(range(16), 2):
+        separated = sum((bit_dot(a, x) ^ b) == 0 and (bit_dot(a, y) ^ b) == 1
+                        for a in range(16) for b in (0, 1))
+        check(separated == 8, "directed quarter cut")
+    # Bipartite 2 by 2 blocks. Rows of links may point to either side.
+    edges = [(i, j) for i in (0, 1) for j in (2, 3)]
+    lists = [x for x in range(16) if bits(x) <= 2]
+    unequal = False
+    tight = False
+    for links in product(lists, repeat=4):
+        if any(sum(x >> j & 1 for x in links) > 2 for j in range(4)):
+            continue
+        adj = []
+        for u, v in edges:
+            adj.append(sum(1 << e for e, (x, y) in enumerate(edges)
+                           if (((links[u] >> x) & (links[v] >> y)) |
+                               ((links[u] >> y) & (links[v] >> x))) & 1))
+        # All nonempty subsets of the returned block against each single target.
+        for e in range(4):
+            witnesses = sum(((row >> e) & 1) << j for j, row in enumerate(adj))
+            for graph in range(1, 16):
+                reverse = bits(witnesses & graph)
+                forward = int(reverse != 0)
+                check(reverse <= 4*forward, "bounded multiplicity under transposition")
+                unequal |= reverse > forward
+                tight |= reverse == 4
+    check(unequal and tight, "transposition must pay the square of the link bound")
+    # The digit catalogue generating function used in the existence count.
+    for base, power in product((2, 3, 5), (F(1, 2), F(2))):
+        total = sum(power**w.count(0) for w in product(range(base), repeat=5))
+        check(total == (base-1+power)**5, "digit generating function")
+
+
+def shift_mask():
+    for f in (F4, F8, F16):
+        D = f.size
+        for e in (1, 2):
+            bins = 1 << e
+            mask = bins - 1
+            prod_list = [(a, b, f.mul(a, b) & mask) for a in f.elements for b in f.elements]
+            marginal = Counter(z for _, _, z in prod_list)
+            deviation = sum(abs(F(marginal[z], D*D)-F(1, bins)) for z in range(bins))
+            check(deviation == 2*F(1, D)*(1-F(1, bins)), "exact marginal error")
+            for u, v in product(f.elements, repeat=2):
+                if not u and not v:
+                    continue
+                pairs = Counter((z, f.mul(a ^ u, b ^ v) & mask) for a, b, z in prod_list)
+                error_scaled = sum(abs(pairs[x, y]*bins*bins-D*D)
+                                   for x in range(bins) for y in range(bins))
+                check(error_scaled <= D*bins**3, "joint shift bound")
+
+
+def paired_colors():
+    f = F16
+    theta = next(x for x in f.elements if f.trace(x) == 1)
+    a0 = next(x for x in f.elements if f.trace(x) == f.trace(f.mul(theta, x)) == 1)
+    a1 = f.mul(theta, a0)
+    advice = [x for x in f.elements if f.trace(x) and x not in (a0, a1)]
+    for x, y in combinations(f.elements, 2):
+        check(any(f.mul(x ^ y, f.mul(x ^ b, y ^ b)) in (1, theta, 1 ^ theta)
+                    for b in f.elements), "triple completion")
+    actions = {}
+    for a in advice:
+        actions[a] = [(x ^ 1,) + tuple(f.mul(v, f.inv[x]) for v in (a0, a1, a))
+                      for x in f.elements]
+        rows = actions[a]
+        for i in range(4):
+            check(all(rows[rows[x][i]][i] == x for x in f.elements), "involution")
+        for x, row in enumerate(rows):
+            check(len(set(row)-{x}) == sum(y != x for y in row), "distinct moved neighbors")
+    for a, b in combinations(advice, 2):
+        frontier = [(0, 0)]
+        seen = set(frontier)
+        while frontier:
+            x, y = frontier.pop()
+            for nxt in zip(actions[a][x], actions[b][y]):
+                if nxt not in seen:
+                    seen.add(nxt)
+                    frontier.append(nxt)
+        check(len(seen) == f.size**2, "transitive paired action")
+
+
+def tags_and_twirl():
+    f = F8
+
+    def transpose(a, y):
+        return sum(bit_dot(f.mul(a, 1 << i), y) << i for i in range(3))
+
+    for a, x, y in product(f.elements, repeat=3):
+        check(bit_dot(f.mul(a, x), y) == bit_dot(x, transpose(a, y)), "binary transpose")
+    for x in range(1, f.size):
+        check(len({transpose(a, x) for a in f.elements}) == f.size, "dual bijection")
+    f = F4
+    # Degree-zero one-symbol message maps. B transpose is B in the polynomial basis of F4.
+    for x, y, z in product(f.elements, repeat=3):
+        if x == y == z == 0:
+            continue
+        shifts = phases = 0
+        for a, b, c in product(f.elements, repeat=3):
+            shifts += (y ^ f.mul(a, x ^ f.mul(b, z)) ^ f.mul(c, z)) == 0
+            phases += (z ^ f.mul(b, x) ^ f.mul(c, y)) == 0
+        check(shifts <= f.size**2 and phases <= f.size**2, "tag syndrome testing")
+    # Independent Pauli signs on just the copied sites, depolarization on changed sites.
+    for changed in range(4):
+        for left, right in product(range(16), repeat=2):
+            x, z = (left ^ right) & 3, (left ^ right) >> 2
+            coherent = sum((-1)**(bit_dot(x, p >> 2) ^ bit_dot(z, p & 3)) for p in range(16))
+            check(coherent == 16*(left == right), "full Pauli twirl")
+            rem = (changed & left) | (changed & (left >> 2))
+            partial = sum((-1)**(bit_dot(left & changed, (p >> 2)) ^
+                                bit_dot((left >> 2) & changed, p & 3)) for p in range(16))
+            check(partial == 16*(rem == 0), "depolarization supported on a record")
+
+
+def exponents():
+    # Exact exponents of n. Log factors check strict slack wherever used.
+    for c in (F(0), F(1, 5), F(1, 2), F(9, 10), F(99, 100)):
+        eps = 1-c
+        alpha = eps/100
+        r = 32*(ceil(10/eps)+4)
+        B = 12**r
+        C = 16*r+8
+        q0 = F(1, 16*r*B)
+        eta = q0/(64*C)
+        # log2 C <= C, -log2(1-q0/2) >= q0/2, log2 B < 4r.
+        check(2*eta*C/q0 < F(1, 8) and 16*r < C-1, "iterated interpolation margins")
+        S, P, M, T, q = c+11*alpha, 1-alpha, 1-9*alpha, 9*alpha, 8*alpha
+        A = 1-T-alpha*eta/8
+        H = max(1-2*alpha, S+15*alpha, 1-alpha*eta/4)
+        check(T < A and q < T and H-T < A, "additional array dimensions")
+        check(A+T < 1-alpha*eta/16 and H < 1-alpha*eta/16, "rate gap")
+        check(c+T < S and c+T+alpha < S+15*alpha < 1, "augmented cones and erasure")
+        check(S+20*alpha < P and 7*alpha < T, "slack and transcript")
+        check(T+c+4*alpha-A < -eps/2, "coherent-layout hit bound")
+        check(3*alpha+S+4*alpha-min(P, M) < -eps/2, "diagonal hit bound")
+        check(2-(r//32)*eps/2 <= -2, "witness sum")
+        check(2*alpha < 3*alpha < q and alpha*(1-eta) < alpha*(1-eta/2),
+                "layout and group seeds")
+        check(alpha*eta/16 < alpha*eta/8 < alpha/4, "claimed stretched exponent")
+        K = 4000*r
+        tau = F(1, 1000*r)
+        p = F(1, ceil(10**5*K**3/tau))
+        check(8*3*K*p/(tau/K**2) < F(1, 2), "inter-block catalogue count")
+        check(2*(F(1, 1000)+F(r, K))+tau*r < F(1, 4), "matching surplus")
+
+
+def endpoint_graph():
+    for b, d in ((2, 5), (3, 3), (4, 3)):
+        indices = list(product(range(b), repeat=d))
+        past = {x: {x} for x in indices}
+        for i in range(d):
+            before = past
+            past = {x: set.union(*(before[x[:i]+(v,)+x[i+1:]] for v in range(b)))
+                    for x in indices}
+            check(all(len(y) == b**(i+1) for y in past.values()), "digit graph size")
+        check(all(y == set(indices) for y in past.values()), "endpoint reachability")
+
+
+def documents():
+    """Check the isometry proof, its shared equations and the scope of the bounds."""
+    tex = Path(__file__).with_name("main.tex").read_text(encoding="utf-8")
+    proof_start = tex.index(r"\label{sec:isometric}")
+    bounds_start = tex.index(r"\label{sec:obstructions}", proof_start)
+    appendix = tex.index(r"\appendix", bounds_start)
+    proof, bounds = tex[proof_start:bounds_start], tex[bounds_start:appendix]
+    for doc in (proof, bounds):
+        check(doc.count(r"\[") == doc.count(r"\]"), "unbalanced display delimiters")
+        check(doc.count(r"\(") == doc.count(r"\)"), "unbalanced inline delimiters")
+        check(doc.count("$") % 2 == 0, "unbalanced inline math")
+        check(not re.search(r"(?m)^(?:#|\*\*|[A-Z]+: )|[?]{2}", doc), "unfinished source")
+        for key in re.findall(r"\\(?:eq)?ref\{([^}]+)\}", doc):
+            check(tex.count(r"\label{" + key + "}") == 1, "unresolved reference " + key)
+        for group in re.findall(r"\\cite(?:\[[^\]]*\])?\{([^}]+)\}", doc):
+            for key in group.split(","):
+                check(re.search(r"\\bibitem(?:\[[^\]]*\])?\{" + re.escape(key) + r"\}", tex),
+                      "unresolved citation " + key)
+
+    # The thirteen displays of the isometry argument in order, followed by
+    # the finite-report bound, use the paper's shared equation labels.
+    equations = ("thin", "scatter-erasure", "scatter-bell", "iso-encoding",
+                 "iso-witness", "iso-cross", "iso-cost", "shift-group",
+                 "pair-reports", "seed-loss", "iso-incidence", "iso-error",
+                 "iso-finite", "qreport")
+    for name in equations + ("q12", "qkey", "isolated-header", "iso-theorem",
+                             "iso-cones", "iso-rate", "deletion-distance",
+                             "block-distance", "marker-limit", "product-distance"):
+        check(tex.count(r"\begin{equation}\label{eq:" + name + "}") == 1,
+              "missing or duplicated equation " + name)
+    for tag in ["R"+str(i) for i in range(1, 11)] + ["T1", "T2", "T3", "T5"]:
+        check(tex.count(r"\tag{" + tag + "}") == 1, "missing or duplicated tag " + tag)
+        check(tex.count(r"\label{eq:" + tag + "}") == 1, "missing equation " + tag)
+    for key in ("thm:ordinary", "sec:logdecoder", "thm:channel", "thm:isometric",
+                "prop:iso-finite", "prop:iso-endpoint", "prop:deletion-distance",
+                "prop:product-distance"):
+        check(tex.count(r"\label{" + key + "}") == 1, "missing result " + key)
+    compact = "".join(proof.split())
+    for term in (r"\mathcal E_n(X)=U_n X U_n^*", r"D_n\mathcal E_n=\iota",
+                 r"k/n=1-O(n^{-\zeta})", r"2^{-\Omega(n^\zeta)}", r"S=sW^{11}",
+                 r"q=W^8", r"T_0=W^9", r"(A^q+J_0 2^m)", r"\zeta=\alpha\eta/16"):
+        check("".join(term.split()) in compact, "missing isometry parameter " + term)
+    scope = " ".join(bounds.split())
+    for term in ("Two questions remain open", "at $c=1$ with unrestricted decoder complexity",
+                 "fixed positive rate gap", r"pure exponential error $2^{-\Omega(n)}$",
+                 r"2^{n-k}", r"=2^{-v}", r"=2^{-g}", r"T_0\le\sqrt n",
+                 r"=2^{1-d}(1-2^{-e})", r"2vL\le n"):
+        check(term in scope, "missing statement of scope or bound " + term)
+    return "isometry equations, finite reports, architectural bounds and open questions"
+
+
 def verify():
-    tests = (powers, graph_constants, copied_labels, field_checks, six_queries,
-             small_operator_checks, geometry_and_limits, cones, lattice,
-             css_and_packets, shifts, paired_walk, alternating, selector,
-             operators, syndrome, channel_checks, exponent_checks, finite_lengths,
-             constant_distance, many_entries, many_entry_lengths,
-             public_lists_and_outer_code, manuscript,
-             check_thinning, check_fields, check_graph, check_filters,
-             check_bell_and_erasure, check_adaptive_query, check_tags,
-             check_record_twirl, check_exponents)
+    general_tests = (
+        powers, graph_constants, copied_labels, field_checks, six_queries,
+        small_operator_checks, geometry_and_limits, cones, lattice,
+        css_and_packets, shifts, paired_walk, alternating, selector,
+        operators, syndrome, channel_checks, exponent_checks, finite_lengths,
+        constant_distance, many_entries, many_entry_lengths,
+        public_lists_and_outer_code, manuscript,
+        check_thinning, check_fields, check_graph, check_filters,
+        check_bell_and_erasure, check_adaptive_query, check_tags,
+        check_record_twirl, check_exponents,
+    )
+    isometry_tests = (
+        layouts, pinching, coherent_recovery, deletion, bell_erasure,
+        projection_distance, graph_counting, shift_mask, paired_colors,
+        tags_and_twirl, exponents, endpoint_graph, documents,
+    )
+    tests = general_tests + isometry_tests
+    check((len(general_tests), len(isometry_tests)) == (33, 13), "test group counts")
     descriptions = {
         powers: "packet lengths, entropy margins and error exponents",
         graph_constants: "affine graph and expansion constants",
@@ -1855,10 +2341,25 @@ def verify():
         six_queries: "six-query colors and short header margins",
         small_operator_checks: "Pauli averages, the Bell comparison and the swap sign",
         geometry_and_limits: "mesh traffic, geometric rates and converse bounds",
+        layouts: "marker recovery, translated cells, polynomial distance and witnesses",
+        pinching: "sequential dephasing of correlated legal headers",
+        coherent_recovery: "coherent isometry, uncomputation and exact recovery on matrix units",
+        deletion: "signed deletion, overlapping annotations and truncation",
+        bell_erasure: "four-qubit erasure, Bell factorization and depolarized projector",
+        projection_distance: "exact missing-coordinate distances for products and blocks",
+        graph_counting: "directed cuts, transposed links and digit counting",
+        shift_mask: "exact product marginal and shifted-pair bound",
+        paired_colors: "paired field actions and involutions",
+        tags_and_twirl: "transposed tag maps, Pauli averages and changed sites",
+        exponents: "isometry lengths, incidence, graph margins and exponent arithmetic",
+        endpoint_graph: "full reach at the logarithmic endpoint",
     }
     for i, test in enumerate(tests, 1):
         description = test()
-        print("PASS %02d  %s" % (i, description or descriptions.get(test, test.__name__)))
+        summary = description or descriptions.get(test, test.__name__)
+        if i > len(general_tests):
+            summary = "%s - %s" % (test.__name__, summary)
+        print("PASS %02d  %s" % (i, summary))
     print("PASS %d/%d groups. The general proofs remain analytic."
           % (len(tests), len(tests)))
 

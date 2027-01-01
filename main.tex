@@ -40,25 +40,29 @@
 \newcommand{\pow}[1]{\lfloor #1\rfloor_{2}}
 \newcommand{\Hb}{h_2}
 \title{Bounded-Depth Quantum Non-Malleable Codes\\against Commuting Operators}
-\author{Qian Peng\thanks{Corresponding author. Email: \texttt{qianpeng@student.unimelb.edu.au}}\and Peiwei Wu}
-\date{December 31, 2026}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
+\date{December 31, 2026; revised January 1, 2027}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We construct public keyless quantum codes with exact recovery against
-bounded-depth circuits whose gates may share arbitrary commuting-operator
-resources. For every fixed arity $b\ge2$ and $0\le c<1$, uniform
-polynomial-time codes store $k=n-o(n)$ qubits at arbitrary-wiring depth
-$c\log_b n$. The decoded channel is within $2^{-\Omega(n^\zeta)}$ in
-full diamond norm of a mixture of delivery and fixed replacement, for
-some $\zeta=\zeta(c)>0$. A signed interpolation of commuting tests
-allows the two words used for extraction to vary between terms.
-The unrestricted-decoder converse at $c=1$ remains open.
+We construct public keyless quantum non-malleable codes with a
+deterministic isometric encoder that uses zero random coins. For every
+fixed arity $b\ge2$ and $0\le c<1$, the codes tolerate arbitrary wiring
+through depth $\lfloor c\log_b n\rfloor$ with arbitrary commuting-operator
+resources at every gate. Encoding and decoding take uniform polynomial
+time. Recovery is exact, the rate is $1-O(n^{-\zeta})$, and the full
+diamond error from a mixture of delivery and fixed replacement is
+$2^{-\Omega(n^\zeta)}$ for some $\zeta=\zeta(c)>0$. The encoder stores
+coherent header labels and polynomial evaluations in the word.
+Signed deletion of commuting tests bounds the off-diagonal terms
+one block of header bits at a time.
 
 At a fixed rate gap we obtain pure exponential error at fixed depth and
 on a bounded-traffic $D$-dimensional mesh through a sufficiently small
-multiple of $n^{1/D}$. A separate logarithmic-depth decoder gives rate
+multiple of $n^{1/D}$. A private-coin construction gives this error
+for a prescribed polynomial budget of ordinary gates.
+A separate logarithmic-depth decoder gives rate
 loss $O(n^{-1/512})$ and error $2^{-\Omega(n^{97/128})}$ at a smaller
 logarithmic coefficient. Conversely, every exact channel decoder of
 depth $d$ forces error at least $(1-2^{-k})/\lceil n/k\rceil$ at
@@ -67,7 +71,10 @@ tracks and decoder budget $aL+o(L)$, positive rate is possible below
 tampering coefficient $2a$ and impossible from $2a$ onward for
 $0<a\le D/2$. With an additional unplaced decoder implementation of
 depth $o(L)$ and polynomial work, the threshold is $\min(2a,D)$ for
-every $a>0$.
+every $a>0$. We give exact bounds on two intermediate approximations.
+Pure exponential error at fixed gap for positive fractional logarithmic
+depth in the full model and a general converse at $c=1$ with unrestricted
+decoder complexity remain open.
 \end{abstract}
 \clearpage
 
@@ -82,12 +89,22 @@ every $a>0$.
 At depth $d$ a single output of a circuit with arity $b$ can depend on at
 most $b^d$ inputs. Can one store almost one logical qubit per physical
 qubit as long as this bound is a strictly sublinear power of the length?
-Theorem~\ref{thm:subcone} answers this question affirmatively even with
-arbitrary commuting prior resources. The key step is to replace an
-acceptance test by a signed sum of tests, each of which separates some
-pair of fresh words. No one pair has to work for the entire sum.
+Theorem~\ref{thm:subcone} answers this question affirmatively with
+private coins even when the gates share arbitrary commuting resources.
+It replaces an acceptance test by a signed sum of tests, each of which
+separates some pair of fresh words. The pair may vary across terms.
 
-A second question concerns the decoder. For an exact channel decoder,
+Can the encoder dispense with all sampled randomness? Simply preparing
+the random words in superposition gives the tampering circuit access
+to their relative phases. Theorem~\ref{thm:isometric} controls this
+coherence by encoding extra marker bits and check symbols in the same
+$n$ qubits. For each fixed $0\le c<1$, one isometry per length
+suffices. The family and its error exponent may depend on $c$.
+Sections~\ref{sec:isometric} and~\ref{sec:iso-security} give the
+construction and proof. Section~\ref{sec:obstructions} quantifies
+the limits of the argument.
+
+A further question concerns the decoder. For an exact channel decoder,
 one additional layer after decoding suffices to force a quantitative
 error (Theorem~\ref{thm:channel}). To see why a fast detecting decoder
 is delicate, consider the following example.
@@ -109,8 +126,9 @@ vertices.
 
 \subsection{The channel tested by the receiver}\label{sec:model}
 All logarithms are binary. The length $n$ counts every stored qubit, including classical
-fields and padding. A uniform polynomial-time encoder $E$ uses private independent fair
-coins to store $k$ prescribed qubits. For the first three constructions the detecting decoder $D$
+fields and padding. A uniform polynomial-time encoder $E$ stores $k$
+prescribed qubits and may use private independent fair coins.
+Theorem~\ref{thm:isometric} uses none. For the first three constructions the detecting decoder $D$
 has a classical success
 flag. Its output is block diagonal on the message space and an orthogonal one-dimensional
 failure sector. Write $\iota$ for the inclusion of the message summand, as an isometry
@@ -153,7 +171,8 @@ For each fixed $g$ there is a family satisfying \eqref{eq:security} at every dep
  \frac{k}{n}=1-O(n^{-1/512}),\qquad
  \epsilon\le 2^{-\Omega(n^{97/128})}.
 \]
-The capacity at this coefficient is one.
+The detecting decoder has depth $O(\log n)$ on all words
+(Section~\ref{sec:logdecoder}). The capacity at this coefficient is one.
 \end{result}
 
 \begin{result}[Mesh]\label{thm:b}
@@ -220,7 +239,9 @@ $\Theta((\log n)^{-1/32})$ & $\dfrac{n}{(\log n)^{124/32}}$ & $O(\log n)$ depth\
 Theorem~\ref{thm:c}, fixed gap & Fixed $b,d$ & $\le\xi$ & $n$ & $O(\log n)$ depth\\
 \midrule
 Scattered groups, Theorem~\ref{thm:subcone} & $c\log_b n$, $c<1$ &
-$O(n^{-\alpha\eta/4})$ & $n^\zeta$ & Uniform polynomial time\\
+$O(n^{-\alpha\eta/4})$ & $n^\zeta$ & Polynomial time, private coins\\
+Isometry, Theorem~\ref{thm:isometric} & $c\log_b n$, $c<1$ &
+$O(n^{-\zeta})$ & $n^\zeta$ & Polynomial time, zero coins\\
 One slot \eqref{eq:one-slot} & $c\log_b n$, $c<1/5$ & $\le\xi n^{-\delta}$ & $n^{e_1}$ & Uniform polynomial time\\
 Several slots \eqref{eq:many-slots} & $c\log_b n$, $e_2>0$ & $\le\xi n^{-\delta}$ & $n^{e_2}$ & Uniform
 polynomial time\\
@@ -233,9 +254,10 @@ Theorem~\ref{thm:computational} & $c\log_b n$, $c<1/2$ & $o(1)$ & --- & Negligib
 \end{tabular}
 \end{table}
 
-For scattered groups one may take $\zeta=\alpha\eta/16$ with
-$\alpha,\eta$ as in Section~\ref{sec:scatter-code}. This line has no prescribed
-rate gap. Corollary~\ref{cor:universal} also gives a single family
+For both scattered groups and the isometry one may take $\zeta=\alpha\eta/16$
+with $\alpha,\eta$ as in Section~\ref{sec:scatter-code}. Neither construction
+needs a prescribed rate gap. For the private-coin construction,
+Corollary~\ref{cor:universal} also gives a single family
 covering all fixed subunit coefficients with a weaker uniform estimate.
 For the two uniform slot constructions, take $c>0$ and $\delta\ge0$ rational and require
 the indicated exponent to be positive. Their exponents are
@@ -268,10 +290,13 @@ $h=\lfloor\min(\xi/5,1/10)n\rfloor$, its extension still gives
 $O(2^{-h/256})$ for $q$ exceptional commuting gates if $2048bq\le h$. With unrestricted commuting resources
 at every gate the slot exponents for $0<c<1/5$ are sublinear,
 even at fixed gap. Pure exponential error at fixed gap in that
-generality remains open. Theorem~\ref{thm:subcone} gives
+generality remains open. Theorems~\ref{thm:subcone} and~\ref{thm:isometric} give
 \emph{stretched-exponential} error and rate tending to one for the
 full interval $0\le c<1$. A linear exponent with vanishing rate loss
 would contradict Proposition~\ref{prop:rank} already for product Paulis.
+At fixed gap, Propositions~\ref{prop:deletion-distance}
+and~\ref{prop:product-distance} give exact errors for two steps of
+the isometric proof. They leave the optimal channel error open.
 
 \paragraph{Two geometric models.}
 Theorem~\ref{thm:b} imposes a constant traffic bound on every edge, including for the
@@ -326,10 +351,11 @@ computational proofs.
 
 \subsection{Earlier work and the two propagation arguments}\label{sec:earlier}
 
-\paragraph{Version and relation to the split-state paper.}
-Version 1.1.0 includes the one-additional-layer converse, the
-directional header estimate and the construction up to every fixed
-fraction below the single-output light-cone depth. The companion
+\paragraph{Relation to the split-state paper and scope of the revision.}
+The January 1, 2027 revision adds the zero-random-coin isometry and
+the architectural bounds in Sections~\ref{sec:isometric}--\ref{sec:obstructions}.
+The private-coin constructions, the one-additional-layer converse
+and the directional header estimate remain separate results. The companion
 paper by Peng and Wu~\cite{Split}, version 3.0.0
 (\doi{10.5281/zenodo.25834184}), treats communication between shares.
 We develop the needed split-state proofs in
@@ -393,7 +419,8 @@ over references.
 The closest communication result is Peng and Wu~\cite{Split}.
 For $t\ge5$ equal quantum shares it gives every fixed rate below $(t-4)/t$ with exponential
 error at a sufficiently small positive linear communication budget.
-This already supplies the information-theoretic estimate behind Theorem~\ref{thm:b}.
+We prove the information-theoretic estimate needed for Theorem~\ref{thm:b}
+in Sections~\ref{sec:header} and~\ref{sec:geometry}.
 The mesh imposes an additional implementation problem.
 An unrestricted laboratory can compute a key by elimination and field inversion.
 A mesh decoder must move the bits of each intermediate word through bounded interfaces.
@@ -571,8 +598,9 @@ In particular the positions of all stars are available.
 
 \end{lemma}
 
-The proof occupies the rest of this section. We use the polynomial evaluation and noncommuting
-centered-moment method of Cheng and Wu~\cite[proof of Theorem 6.4, (6.5)--(6.9)]{CW}.
+The proof occupies the rest of this section. The polynomial evaluation and
+noncommuting centered moments are motivated by Cheng and
+Wu~\cite[proof of Theorem 6.4, (6.5)--(6.9)]{CW}.
 We give the estimate for subnormalized positive functionals because the header comparison
 will select records before normalizing.
 
@@ -3364,8 +3392,9 @@ time from $1^n$. Suppose
  h/\log n\longrightarrow\infty,\qquad h\le n/10,\qquad
  k=n-5h,\quad N=2^n,\quad m=2^k,\quad G=2^h .
 \]
-There is a polynomial-time public sampler for polynomial-size encoder and decoder circuits. They
-are exactly correct for \emph{every} draw. With probability $1-o(1)$ over the draw, simultaneously
+There is a polynomial-time public sampler for polynomial-size encoder and decoder circuits.
+For each fixed description the encoder uses $h$ fresh private fair bits per message.
+The circuits are exactly correct for \emph{every} draw. With probability $1-o(1)$ over the draw, simultaneously
 for all circuits of at most $s_0(n)$ gates of arity at most $b$, arbitrary wiring and arbitrary
 input-independent finite-wire quantum advice, the criterion \eqref{eq:criterion} is at most
 $\epsilon$, where
@@ -3390,7 +3419,8 @@ $h=\lfloor\min(\xi/5,1/10)n\rfloor$ gives rate at least $1-\xi$ and pure exponen
 polynomial of the sampler depends on the budget. This does not put the resulting decoder in
 logarithmic depth, nor give one polynomial-size code for the union over all $c$. The sampler
 selects the \emph{public code} before the adversary is chosen. Fixing one good description at each
-length gives nonuniform codes without setup.
+length gives nonuniform codes without setup. The private label in
+Section~\ref{sec:moments} is still sampled on each use.
 
 \subsection{Three tests for an isometry}\label{sec:moments}
 
@@ -5152,7 +5182,9 @@ The capacity upper bound follows because exact recovery requires the
 $2^k$ images of orthogonal basis messages to have pairwise orthogonal
 supports in dimension $2^n$. At $c=1$ a single output can have all
 inputs in its past, for instance when $n$ is a power of $b$. Whether a general converse holds at this endpoint
-with an unrestricted decoder remains open.
+with an unrestricted decoder remains open. Proposition~\ref{prop:iso-endpoint}
+explains the limitations of a converse based on reachability
+or on the largest weight in the encoder spectrum.
 
 It suffices to use a positive rational design coefficient below one,
 increasing $c$ if necessary. Below we write $c$ for this coefficient.
@@ -5694,7 +5726,7 @@ $2^{-n^{\Omega(1)}}$. For its $t$ second-header items, freeze the numerical corr
 and include the other groups' corrected outputs and all raw data outputs. For a single group $j\ne i$,
 one could condition on the data layout and the locations of $X_j$. For many controllers at once use the
 row argument below. We need at most $t/100$ exceptions here. In addition discard sources in $X_i$ that
-can reach any *different* returned word in $X_i$.
+can reach any \emph{different} returned word in $X_i$.
 \item \emph{One independent uniform first key and an arbitrary fixed decoding layout.} For fixed returned
 key $K'$, consider the full corrected data outputs with that layout, and the individual address checks.
 Use \eqref{eq:support-tail} on each original $X_i$ and $C_i$ with thresholds $t/100$ and $W^{1/3}$. Here
@@ -6087,6 +6119,879 @@ $n^\nu$ with $\nu<1/D$, if the honest decoder is unrestricted.
 For pure exponential error at fixed gap and a bounded-traffic
 geometric decoder, use Theorem~\ref{thm:b} with its gap-dependent
 depth coefficient.
+
+\section{A deterministic isometric encoder with zero random coins}\label{sec:isometric}
+
+\begin{result}[Zero-random-coin keyless encoding]\label{thm:isometric}
+Fix $b\ge2$ and $0\le c<1$. There is a deterministic uniform
+polynomial-time construction of a public isometry
+$U_n:(\mathbb C^2)^{\otimes k}\to(\mathbb C^2)^{\otimes n}$ and a
+polynomial-time detecting decoder $D_n$. The keyless encoding channel
+is exactly $\mathcal E_n(X)=U_n X U_n^*$. Its circuit uses zero sampled
+bits, no measurements and no discarded environment. It returns every
+temporary register to zero. For some $\zeta=\zeta(c)>0$,
+\begin{equation}\label{eq:iso-theorem}
+ \begin{gathered}
+ D_n\mathcal E_n=\iota,\qquad k/n=1-O(n^{-\zeta}),\\
+ \sup_{T:\,d(T)\le\lfloor c\log_b n\rfloor}
+ \ \inf_{0\le p\le1,\,\sigma}
+ \|D_nT\mathcal E_n-p\iota-(1-p)R_\sigma\|_\diamond
+       \le 2^{-\Omega(n^\zeta)} .
+ \end{gathered}
+\end{equation}
+Here $T$ ranges over the full commuting-operator model of
+Section~\ref{sec:gates}. It suffices that each physical output has at
+most $\lceil n^c\rceil$ physical input ancestors and that each physical
+input reaches at most $\lceil n^c\rceil$ physical outputs.
+\end{result}
+
+As in \eqref{eq:security}, $R_\sigma(X)=\Tr(X)\sigma$ includes the
+possibility of rejection. For each $T$ the same $p$ and density matrix
+$\sigma$ work for every message and reference in the full diamond norm.
+The depth bound applies to tampering. The fast decoder of
+Theorem~\ref{thm:a} is a separate guarantee.
+
+\paragraph{Which randomness is removed?}
+In Theorem~\ref{thm:subcone} private randomness specifies the headers
+and thereby the data isometry. Here we prepare all these choices
+coherently. Even the label that specifies the locations of the new
+check symbols is part of the transmitted state. No public random
+selection of a code or list is required. This deterministic zero-coin
+scheme does not subsume the private-coin ordinary-gate budget theorem
+(Theorem~\ref{thm:ordinary}). That theorem selects a public circuit
+and then mixes over $2^h$ private labels on each use. It gives pure
+exponential error at fixed gap for a prescribed polynomial budget,
+including ordinary circuits beyond the depth range of
+\eqref{eq:iso-theorem}. We make no claim of derandomizing the
+samplers of Theorems~\ref{thm:ordinary} and~\ref{thm:fixed}.
+
+\subsection{The physical registers}\label{sec:iso-registers}
+
+Choose a fixed rational design coefficient in $[c,1)$. The resulting
+code covers all smaller cone bounds. In the proof we use $c$ for
+this chosen coefficient. Put
+\[
+ \begin{gathered}
+ \epsilon_0=1-c,\qquad \alpha=\epsilon_0/100,\qquad
+ r=32(\lceil10/\epsilon_0\rceil+4),\\
+ s=\lceil n^c\rceil,\quad P=2^{\lfloor(1-\alpha)\log n\rfloor},\quad
+ W=\lfloor n/P\rfloor,\quad S=sW^{11},\\
+ B=12^r,\quad q_0=(16rB)^{-1},\quad C=16r+8,\quad
+ \eta=q_0/(64C),\quad \zeta=\alpha\eta/16 .
+ \end{gathered}
+\]
+The physical cone bound is $s$. We reserve $S$ for a diagram that
+includes the computation of the extra symbols. We have $W=\Theta(n^\alpha)$
+and $S W^{20}=o(P)$ since $c+32\alpha<1$. Let $z$ be the least power
+of two at least $\log(4n)$. Use the following allocation in place of
+Table~\ref{tab:scattered}.
+
+\begin{description}[style=nextline]
+\item[First header.] Use the ordered bipartite graph specified in
+Section~\ref{sec:iso-graph} with $R\sim W^3$ vertices. Each vertex has
+$M$ slots of $L_0=W^4$ bits, where $M$ is the largest power of two at
+most $n/W^9$. Place one word at its specified address and fill the
+other slots with zeros. Store each of the $R\log M$ pointer bits in
+$D_0=SW^{12}$ copies.
+\item[Second header.] Use $t$ rows of $P$ words of length
+$L=\lfloor W^{1-\eta/2}\rfloor$, where $t$ is the largest even integer
+at most $W^{\eta/4}$.
+\item[Markers and checks.] Use $T_0=W^9$ rows, each with $A$ marker
+bits and $A$ separate $z$-bit check cells. Take $A$ to be the largest
+power of two at most $n/(T_0 W^{\eta/8})$.
+\item[Data and padding.] Reserve $N=Pw$ qubits in $w$ rows, with $w$
+maximal after charging all preceding registers. Fill the remaining
+fewer than $P$ positions with zeros. Set $u=SW^{15}$.
+\end{description}
+
+Let $x$ be the entire physical header string, including pointers and
+unselected slots. Its length is
+\begin{equation}\label{eq:iso-header}
+ H_0=RML_0+D_0R\log M+PtL=O(nW^{-\eta/4}) .
+\end{equation}
+Indeed the first two terms are $O(n/W^2+SW^{15}\log n)$.
+Let $\mathcal X$ be the image of the tuple of addresses, selected words
+and physical second-header words. The map to $x$ is injective, even
+when a selected word is zero, since the pointer still identifies it.
+Thus $|\mathcal X|$ is a power of two.
+
+\subsection{Polynomial evaluations in translated cells}\label{sec:iso-arrays}
+
+Set
+\[
+ q=W^8,\qquad m=\lfloor T_0/z\rfloor,\qquad
+ J_0=\lceil H_0/m\rceil,\qquad k_c=\lceil m/z\rceil .
+\]
+The symbol $m$ here counts bits in one chunk of $x$. We use $d$ for
+the field degree denoted by $m$ in Section~\ref{sec:pair-extraction}.
+Eventually $q<T_0\le A$ and
+\[
+ J_0/A=O(H_0z W^{\eta/8}/n+1/A)=o(1).
+\]
+Pad $x$ within the computation to $J_0$ chunks of $m$ bits. Interpret
+chunk $j$ as the coefficients of a polynomial $p_j$ of degree below
+$k_c$ over $\mathbb F_{2^z}$, using successive $z$-bit groups and
+zero padding in the last group. Choose $T_0$ distinct points $\beta_i$
+in that field. Distinct chunks differ in their evaluations on at least
+$T_0-k_c+1$ rows.
+
+A layout label $a\in\mathbb F_A^q$ gives the coefficients of a
+polynomial of degree below $q$. Denote its evaluations at $T_0$
+distinct points in $\mathbb F_A$ by $a_i$. Choose distinct
+$\lambda_1,\ldots,\lambda_{J_0}$ in $\mathbb F_A$. In row $i$ and
+column $y\in\mathbb F_A$, the marker and check entries are
+\[
+ M(a)_{i,y}=\mathbf1[y=a_i],\qquad
+ C(a,x)_{i,y}=
+ \begin{cases}
+   p_j(\beta_i) & y=a_i+\lambda_j\text{ for some }j,\\
+   0 & \text{otherwise}.
+ \end{cases}
+\]
+In particular the marker and the check occupy separate registers
+even for a zero translation. Use the fixed binary order for all point
+and translation lists. The first $q$ marker locations recover $a$ by
+interpolation. Two different layouts disagree in location on at least
+$T_0-q+1$ rows.
+
+\subsection{One encoding circuit and its inverse on valid words}\label{sec:iso-circuit}
+
+For a fixed header $x$ define $V_x^{\rm enc}$ by the data operations
+of Sections~\ref{sec:scatter-keys} and~\ref{sec:scatter-data} at the
+lengths just specified. We recall the controls to make explicit which
+operations depend on the coherent registers.
+
+\begin{enumerate}
+\item Compute $K=g_{e_0}(Z_G)$ by \eqref{eq:aggregate-key} on the selected
+first words, with $e_0=W^2$. The first fields of $K$ specify an affine
+permutation of $\mathbb F_P$ in each of the $w+t$ rows, mapping a zero
+slope to one. The images of $i$ give the data sites $C_i$ and
+second-header words $X_i$. Five more fields of degree $v_0$, the
+largest power of two at most $W$, specify the tag maps, and two
+specify the offset. They fit since $2(w+t)\log P+7v_0=o(e_0)$.
+\item Pair consecutive rows of $X_i$ in order. Use \eqref{eq:aggregate-key}
+on this matching to form $Z_i$ and $U_i=g_{e_1}(Z_i)$, with
+$k_*=\lceil W^{1-\eta}\rceil$, $z_1$ the least power of two at least
+$\log(4W)$ and $e_1=k_*z_1=o(L)$. Evaluate the polynomial with these
+$k_*$ coefficients in $\mathbb F_{2^{z_1}}$ at $w$ distinct points,
+taking two bits per value for the Pauli on the corresponding site of
+$C_i$. A uniform seed gives $k_*$-wise independent uniform labels.
+\item Use the $u$ scaled Vandermonde rows of Section~\ref{sec:scatter-data}
+on $N/z$ field sites. Its CSS isometry has $K_0=N-2uz$ logical qubits.
+Inside it apply the binary tag transformation of that section to the
+$k=K_0-2v_0$ message qubits and the two tags
+$\ket{0^{v_0}},\ket{+^{v_0}}$. Write $V_K$ for this bare isometry.
+Then apply the offset $Q_K$ followed by the group Paulis. For each
+Pauli label implement the shift first and the phase second. This fixes
+the relative phases between header sectors.
+\end{enumerate}
+
+The code uses a single linear map,
+\begin{equation}\label{eq:iso-encoding}
+ U_n\ket{\psi}=
+ \frac{1}{\sqrt{A^q|\mathcal X|}}
+ \sum_{a\in\mathbb F_A^q}\sum_{x\in\mathcal X}
+ \ket{M(a)}\ket{C(a,x)}\ket{x}\,
+ V_x^{\rm enc}\ket{\psi}\otimes\ket{0_{\rm pad}} .
+\end{equation}
+Distinct labels have orthogonal marker or header registers. Each data
+map preserves inner products, so $U_n^*U_n=I$. Hadamards on the
+coefficient and raw tuple registers give the displayed amplitudes.
+Reversibly compute the three displayed classical strings and the data
+controls. Prepare the CSS coset with Hadamards on its row coordinates
+and an invertible binary linear completion of the coset map. The tag
+and CSS Hadamards have fixed positions. Reversible controls suffice
+for all variable binary maps and Paulis.
+
+Reverse the control computations while retaining the inputs they need.
+Interpolate from the first $q$ marker positions and xor the recovered
+coefficients into the initial coefficient register. Recover the raw
+tuple from $x$ and xor it into its initial register. Uncompute both
+inverse computations using their unchanged physical inputs. Extend
+these classical inverse functions by zero on invalid strings. Thus
+no copy of a label remains outside the $n$ qubits. Hadamard, Toffoli,
+controlled-NOT and bit flips suffice, with phase flips obtained by
+Hadamard conjugation. The classical field and graph algorithms have
+polynomial-size reversible implementations. Use the quadratic towers
+of Section~\ref{sec:scatter-data} in dyadic degrees and enumeration of
+irreducible polynomials for address fields of degree $O(\log n)$.
+Rational powers are rounded by integer comparisons. Use the empty
+message at infeasible small sizes, checking the register and field
+size conditions in the construction.
+
+The decoder ignores the marker, check and padding registers. It measures
+the headers, checks every repetition, and reads the indicated first
+words. With the returned keys it undoes the group Paulis and offset
+and inverts the bare isometry, testing the CSS ancillas and both tags.
+Any failure produces the same orthogonal flag. On an honest word each
+measurement outcome uses the matching inverse, so recovery is exact
+also with an entangled reference.
+
+Finally $T_0A(1+z)=O(nzW^{-\eta/8})$, $w\sim W$, and $z$ divides $P$
+eventually. We have $2uz=o(N)$, so the column independence and
+self-orthogonality proof in Section~\ref{sec:scatter-data} applies.
+In particular \eqref{eq:scatter-erasure} holds on any $u$ individual
+data qubits. With $p_{\rm pad}=n-H_0-T_0A(1+z)-N$ padding qubits,
+$0\le p_{\rm pad}<P$. Charging all registers gives
+\begin{equation}\label{eq:iso-rate}
+ \begin{aligned}
+ n-k&=H_0+T_0A(1+z)+p_{\rm pad}+2uz+2v_0\\
+    &=O(nW^{-\eta/16})=O(n^{1-\zeta}).
+ \end{aligned}
+\end{equation}
+
+\subsection{A direct enumeration for the first header}\label{sec:iso-graph}
+
+We give an alternative implementation of Lemma~\ref{lem:header-graph}
+for the fixed parameter $r$ of Theorem~\ref{thm:isometric}. This one
+appends the first eligible block in a digit enumeration. It also
+explains why counting distinct covered edges in the two orientations
+requires care.
+
+\begin{lemma}[Ordered blocks]\label{lem:iso-graph}
+At target size $N_g=W^3$ the algorithm below deterministically gives
+$R\sim N_g$ vertices in polynomial time. After at most $R/1000$ input
+vertices are set aside, assign to each returned vertex any list of
+at most $r$ remaining input vertices. There is a matching of
+$\Omega_r(R)$ input edges on the remaining vertices. For each
+matched edge no one list contains both endpoints, and at most one
+returned edge links its endpoints through the lists. Such a link
+preserves the order.
+\end{lemma}
+
+\begin{proof}
+Set
+\[
+ K_b=4000r,\qquad \tau=1/(1000r),\qquad
+ d_b=\lceil10^5 K_b^3/\tau\rceil,\qquad p_b=1/d_b .
+\]
+All edges run from left to right inside blocks of $h$ vertices on each
+side. Enumerate $h^2$ digits in base $d_b$, with zero denoting an edge.
+Require at least $p_b h^2/2$ edges and maximum degree at most $2p_bh$.
+For every ordered pair of blocks, including a block paired with itself,
+test every relation of $m_1$ links from returned to input vertices
+with at most $K_b$ incident links at each vertex on either side of
+the relation. A returned edge witnesses an input edge when its two
+ends link to the two input ends in either order. In a self-pair ignore
+the identical edge as a witness. Require that at most $\tau p_b h m_1$
+\emph{distinct} input edges have witnesses.
+
+Start at $h=\lceil\log\log(N_g+4)\rceil$. Append the first block
+passing the size, degree and self tests and both tests with every
+earlier block. If stuck, restart at $h+1$. Stop on reaching
+$\lceil N_g/(2h)\rceil$ blocks, so $R=2h\lceil N_g/(2h)\rceil$.
+
+To bound the search, count fractions in the digit enumeration. If $Z$
+is the number of zeros in $m_2$ specified cells, the average of $y^Z$
+is $(1-p_b+p_by)^{m_2}$. Use $y=2$ for each row and column and $y=1/2$
+for the full array. The fraction failing size or degree is at most
+\[
+ 2h(e/4)^{p_bh}+(2/e)^{p_bh^2/2}.
+\]
+For a previous block as the returned block and the new one as input,
+it suffices to prove the stronger threshold $\tau' p_bhm_1$ with
+$\tau'=\tau/K_b^2$. Indeed each covered new edge can use at most
+$K_b^2$ distinct old witnesses. Transposing the links therefore gives
+the required threshold in the other direction. For self-pairs set
+$\tau'=\tau$.
+
+If $m_1\le\tau'p_bh$, the trivial bound $m_1^2$ suffices. Otherwise
+fix the links. An eligible old graph gives at most $2p_bhK_bm_1$
+possible input cells, by choosing a first link, an incident edge and
+a second link. For $j=\lceil\tau'p_bhm_1/4\rceil$, the fraction having
+at least $j$ edges among these cells is bounded by
+\[
+ \binom{\lfloor2p_bhK_bm_1\rfloor}{j}p_b^j
+ \le (8eK_bp_b/\tau')^j .
+\]
+For a self-pair give the $h^2$ cells distinct binary names of length
+$\lceil\log(h^2)\rceil$. Use every binary linear form and its
+complement as a coloring. Exactly a quarter of them color any ordered
+pair of distinct cells blue then red. In a violation choose a
+different-from-target witness for each target. Some coloring retains
+at least a quarter of the targets in blue with a red witness.
+Fix the red digits. If their degrees already exceed the bound the
+array is ineligible. Otherwise the same count applies to the still
+free blue cells. There are only $O(h^2)$ colorings.
+
+In both cases the bound per nontrivial link choice is
+$\exp(-\Omega_r(h^2))$, since $8eK_bp_b/\tau'<1/2$ and $m_1$
+exceeds a fixed positive multiple of $h$. There are
+$\exp(O_r(h\log h))$ possible link lists. Even after summing over
+all earlier blocks, an eligible choice exists at every step by
+$h=O_r(\sqrt{\log N_g})$ with a sufficiently large constant.
+Consequently the digit and relation enumerations take polynomial time
+for fixed $r$, and $R\sim N_g$.
+
+Finally remove input vertices listed more than $K_b$ times, at most
+$rR/K_b$ vertices. The remaining links obey both degree bounds.
+Of at least $p_bhR/4$ edges, the two vertex removals cost at most
+$2p_bh(R/1000+rR/K_b)$. Summing the overlap bounds over block pairs
+costs at most $\tau p_bhrR$ more. Discard edges with both endpoints
+in one list and those with either endpoint listed at the returned
+position of the other, costing at most $r^2R+rR$ edges. The second
+discard prevents a reversal at the identical edge. Since $h$ tends to
+infinity, $\Omega(p_bhR)$ edges remain. Greedy matching removes at
+most $4p_bh$ edges per choice.
+\end{proof}
+
+\section{From coherent headers to one simulator}\label{sec:iso-security}
+
+A measurement by the honest decoder cannot justify dephasing the
+input of $T$. We first compare the \emph{accepted channels} with
+and without input dephasing. We then evaluate the diagonal channel
+including the copies of the header information in the check array.
+
+\subsection{Off-diagonal tests at a fixed transcript}\label{sec:iso-terminal}
+
+Fix a numerical first-header transcript $h$. It gives one prescribed
+copy of each pointer bit, then the words read at the indicated
+addresses. Impose the specified bits and all remaining pointer
+copies by individual equality tests. This enforces exactly that
+valid transcript. Ignore unselected slots. The decoding key $K'(h)$
+is now fixed. Each data output has a fixed offset correction and a
+group correction controlled by its own $tL$ measured raw bits.
+Classical controls can be copied in the computational basis with
+a retained record to implement dephasing.
+
+For physical input wires $I$ let $Y$ contain all corrected data
+outputs reachable from $I$, including these control paths. Use
+\eqref{eq:scatter-erasure} for the isometry being inverted at the
+given key. By \eqref{eq:scatter-bell} apply $J^*$ on the exterior
+only. A Hermitian contraction on decoded message and reference can
+then be tested there, leaving one Bell projection per wire in $Y$
+and the individual classical tests. This includes $Y=\varnothing$.
+The fixed transcript contributes terminals, with no extra control
+path to the exterior. Write
+\[
+ d(v,l)=2^{-3l}+B^l\exp(-q_0v/8)
+\]
+for the deletion error in \eqref{eq:thin}.
+
+\begin{lemma}[Opposite basis sectors]\label{lem:iso-cross}
+On each of $v\ge1$ wires in $I$ two unit vectors have opposite
+computational basis values. Elsewhere, including on the reference,
+they are arbitrary. If each terminal has at most $r$ ancestors in $I$
+and the exterior factorization above applies, the absolute matrix
+element between these vectors of the accepted test for $h$ is at
+most $d(v,l)$ for every integer $l\ge1$.
+\end{lemma}
+
+\begin{proof}
+Annotate each terminal by its ancestors in $I$ and use
+Lemma~\ref{lem:thinning}. The exterior contraction acts on different
+registers from the terminal tests after the factorization.
+Multiplication by it and pullback through the physical channel do
+not increase the operator norm error. Every retained conjunction
+omits all tested descendants of at least one wire of $I$. The
+exterior has no such ancestor. Cancellation of gates in reverse
+order, as in Section~\ref{sec:exterior-test}, leaves the identity
+on this wire. The matrix element vanishes since its two basis values
+are opposite. This cancellation uses the commuting column identities
+even with an entangled prior. The sum of absolute coefficients
+therefore costs nothing on the retained terms.
+\end{proof}
+
+For fixed $r$, take $l=\lfloor q_0v/(32\ln B)\rfloor$ when $v$ is
+large. Then $B^l\exp(-q_0v/8)\le\exp(-3q_0v/32)$, whence
+$d(v,l)=2^{-\Omega_r(v)}$. This use of deletion allows a linear
+order in $v$ because every retained term vanishes exactly.
+
+\subsection{A finite bound for dephasing two labels}\label{sec:iso-finite}
+
+The next comparison holds for arbitrary fixed amplitudes on legal
+headers. This generality matters even for the uniform amplitudes
+in \eqref{eq:iso-encoding}. After some chunks have been specified,
+the remaining legal values can be strongly correlated.
+
+\begin{proposition}[Sequential dephasing]\label{prop:iso-finite}
+In \eqref{eq:iso-encoding} replace the uniform amplitudes on distinct
+strings $x$ by any fixed amplitudes of total squared modulus one and
+allow arbitrary data isometries controlled by $x$. Keep the uniform
+layout amplitudes. Use the arrays of Section~\ref{sec:iso-arrays}
+with $J_0$ chunks of at most $m$ bits, distinct coefficient strings
+for distinct chunk values, and polynomial degrees below $q$ and $k_c$,
+respectively.
+
+Suppose the accepted test splits into at most $2^{h_*}$ transcripts as
+in Section~\ref{sec:iso-terminal}. Require \eqref{eq:scatter-erasure}
+on the reachable corrected outputs for any choice of at most $T_0$
+active wires from the marker array or from one chunk's check cells.
+Let $D_*$ catalogues each contain at most $N_*$ sets of at most $s_*$
+physical input wires. Each transcript must have a single catalogue
+covering every possible terminal past for that transcript, independently
+of the layout label. For integers $j,r\ge1$ with $jr\le q$, put
+\[
+ \begin{aligned}
+ \rho&=\min\{1,(J_0+1)D_*\,[N_*(T_0s_*/A)^r]^j\},\\
+ v_*&=T_0-\max(q-1,k_c-1)-(j-1)r .
+ \end{aligned}
+\]
+If $v_*>0$, the diamond distance $\Delta_{\rm coh}$ between the
+accepted channel and its counterpart with $a,x$ dephased at the
+input to the physical operation satisfies, for every integer $l\ge1$,
+\begin{equation}\label{eq:iso-finite}
+ \Delta_{\rm coh}\le 2\sqrt{\rho}+\rho+
+        (A^q+J_0 2^m)\,2^{h_*}d(v_*,l).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix a catalogue and either the marker locations or the translated
+locations for a single chunk. Count a cell as hit whenever a set
+contains even one of its bits. In the uniform count over $a$, the
+locations on any $q$ distinct rows are independent uniform by
+Vandermonde interpolation followed by translation. A given set
+hits the selected cells on $r$ specified rows with probability at
+most $(s_*/A)^r$. The product bound holds for different specified
+sets on disjoint tuples of rows up to $jr\le q$.
+
+Greedily remove disjoint $r$-tuples whose selected cells meet a common
+set. The fraction admitting $j$ removals is at most
+$[N_*(T_0s_*/A)^r]^j$, by listing a set and an ordered tuple for
+each witness. No independence among the tests is needed. Summing
+over arrays and catalogues bounds the bad fraction by $\rho$.
+For every remaining layout, at most $(j-1)r$ exceptional rows
+per array and catalogue suffice to leave fewer than $r$ hits in
+each set. Those rows may depend on all three choices.
+
+Fix a transcript and a Hermitian contraction on the decoded message
+and any reference. Apply Lemma~\ref{lem:iso-cross} in two ways.
+\begin{enumerate}
+\item For distinct layouts $a,a'$ keep the entire superposition over
+$x$ in each sector. At the locations selected by $a$, its marker
+is one and the other marker is zero except on at most $q-1$ rows.
+After removing the exceptional rows for $a$, at least $v_*$
+opposite basis bits remain.
+\item At a single good layout fix just one chunk's value in each
+sector, allowing arbitrary common restrictions from earlier chunks.
+Different values give different symbols except on at most $k_c-1$
+rows. On each differing nonexceptional row choose one differing bit.
+The cell count bounds the number of these bits in any terminal past.
+There are again at least $v_*$ such bits.
+\end{enumerate}
+Since $d(v,l)$ is nonincreasing in $v$ for fixed $l$, summing over
+transcripts gives an absolute cross bound
+$\Lambda=2^{h_*}d(v_*,l)$ between normalized sectors in either case.
+
+For an input purification, remove the bad layout components from
+the vector without renormalizing. Their squared norm is at most
+$\rho$. Expanding the difference of the two outer products bounds
+the trace cost by $2\sqrt{\rho}$. For $s'$ orthogonal components
+$\psi_i$ of total squared norm at most one, the cost of deleting
+cross terms is at most
+\[
+ \Lambda\sum_{i\ne j}\|\psi_i\|\,\|\psi_j\|
+ \le \Lambda s'\sum_i\|\psi_i\|^2\le\Lambda s'.
+\]
+Dephase the remaining layouts at cost at most $A^q\Lambda$.
+Within each layout dephase the chunks successively. For each
+prefix of earlier values use the normalized conditional vector,
+then multiply by its mass. These masses sum to at most one at
+each step, and a single step has at most $2^m$ values. This gives
+$J_0 2^m\Lambda$ in total. After the last chunk all distinct $x$
+are separated. Restore the fully diagonal bad components at cost
+at most $\rho$. The bounds hold on all purifications and for
+every Hermitian contraction, hence in full diamond norm by the
+block argument of Section~\ref{sec:model}.
+\end{proof}
+
+\subsection{Uniform control over the physical wiring}\label{sec:iso-layout}
+
+Fix any wiring. For each numerical decoding key $K'$ take one
+catalogue containing every first-header bit test, with each possible
+slot and pointer copy included separately. For each data output
+include the union of its raw past and the pasts of the $tL$ raw
+bits controlling its group correction. Thus $D_*=2^{e_0}$,
+$N_*=O(n^2)$ and $s_*=O(sW^4)$. The catalogue for $K'(h)$ covers
+the whole transcript. The transcript length is
+$h_*=h_0=R(\log M+L_0)=O(W^7)$. At most $T_0$ active input wires
+can reach at most $sT_0(1+w)$ corrected data outputs, since a raw
+second-header bit controls at most $w$ sites. This is less than $u$,
+as required for the exterior test.
+
+With $j=\lfloor q/r\rfloor$, the witness count per catalogue and
+array is bounded by
+\begin{equation}\label{eq:iso-witness}
+ \left[O(n^2)\big(T_0 O(sW^4)/A\big)^r\right]^j\le n^{-2j}.
+\end{equation}
+Indeed $A\ge n/W^{10}$ eventually, so the inner ratio is
+$O(sW^{23}/n)\le n^{-\epsilon_0/2}$. The union over $2^{e_0}$ keys
+and $J_0+1$ arrays gives $\rho\le 2^{-\Omega_r(q\log n)}$ since
+$e_0=W^2=o(q)$. For different layouts at least $T_0-2q$ opposite bits
+remain. For different chunks at a fixed layout the count is at least
+$T_0-\lceil m/z\rceil+1-q$. Both are at least $T_0/2$ eventually.
+With the linear choice of $l$ at $v_*$, the cross bound is
+\begin{equation}\label{eq:iso-cross}
+ \Lambda=2^{h_0-\Omega_r(T_0)}=2^{-\Omega_r(T_0)}.
+\end{equation}
+Writing $\nu$ for the actual bad fraction in the proof of
+Proposition~\ref{prop:iso-finite}, we obtain
+\begin{equation}\label{eq:iso-cost}
+ \Delta_{\rm coh}\le 2\sqrt{\nu}+\nu+(A^q+J_0 2^m)\Lambda
+     \le 2^{-\Omega_r(q\log n)}+2^{-\Omega_r(T_0)} .
+\end{equation}
+Here $q\log A=O(W^8\log n)=o(T_0)$ and $m=o(T_0)$. We paid for
+the values of one chunk at each step. The number of full headers
+never multiplies the cross bound. The encoder uses the entire
+superposition, with no knowledge of the wiring.
+
+\subsection{Accounting for the extra inputs after dephasing}\label{sec:iso-diagonal}
+
+The diagonal law of $x$ is exactly the independent uniform law of
+the original addresses, selected words and physical second-header
+bits, by injectivity. Fix $a$, including any layout restored in
+\eqref{eq:iso-cost}. Compute the extra registers from the
+\emph{physical} header bits in the computational basis. For each
+chunk use a separate linear circuit computing its evaluations and
+route them to the cells specified by $a$. Initialize the markers and
+unused positions to constants. This reproduces the diagonal input
+to the original physical operation, including all correlations
+with the data. In particular the checks cannot be supplied as
+input-independent advice.
+
+Each simulated bit receives at most $m$ original bits. One original
+header bit reaches at most $1+T_0 z$ simulated bits including itself.
+The data wires pass straight through. In the composed diagram both
+one-way counts, between original input wires and used raw outputs,
+are consequently bounded by
+\begin{equation}\label{eq:iso-cones}
+ s\max\{m,1+T_0z\}\le sW^{11}=S .
+\end{equation}
+The circuit that computes the checks uses ordinary gates on counted
+wires. The additional depth need not be small. The pruning and
+commutation identities of Section~\ref{sec:gates} still hold.
+In particular we need no joint read of a whole bank to recover a
+selected word during this computation.
+
+We verify the hypotheses of Sections~\ref{sec:scatter-support}
+and~\ref{sec:comparison-end} with $S$ in place of their cone bound
+$s$. This substitution is made only in those estimates and in
+$D_0,u$. The powers of $W$ and the length of the data block are
+those of Section~\ref{sec:iso-registers}.
+
+\paragraph{Incidence.}
+For $b_1=O(W^3)$ items in distinct rows or banks of widths $B_1=P$
+or $M$, each test in the catalogue of Section~\ref{sec:scatter-support}
+has at most $O(SW^4)$ ancestor items. A hit of a whole word still
+requires at least one wire. The inclusion of a direct output mask
+can add one label separately. Under the independent draws with point
+masses at most $2/B_1$, the probability of $j$ disjoint witnesses
+of size $r'$ is bounded by
+\begin{equation}\label{eq:iso-incidence}
+ \left[O(n^2)\big(b_1 O(SW^4)/B_1\big)^{r'}\right]^j
+ \le n^{-2j},\qquad r'\ge r/32,
+\end{equation}
+for the tuple sizes in that section. In fact $SW^{16}/n=
+O(n^{-\epsilon_0+27\alpha})$, which absorbs all constants at
+$n^{-\epsilon_0/2}$. An active comparison uses $O(W^7)$ input
+wires and reaches $O(SW^8)<u$ corrected outputs, including direct
+corrections. The guessed seed of an active group removes its own
+control paths, leaving its raw words available as reports.
+
+For the first header use $j=\lfloor R/(1000r)\rfloor$ and sum over
+$2^{e_0}$ numerical decoding keys. Since $e_0=o(R)$, the cost is
+$n^{-\Omega_r(R)}$ and at most $R/1000$ selected input words need
+be set aside for any one key. For data groups, condition on the
+second-header layout and include all pairings of raw data wires
+with controllers. This gives at most $W^{1/3}$ exceptions at cost
+$n^{-\Omega_r(W^{1/3})}$ per group.
+
+For same-layout word comparisons one must account for the correlation
+of two columns of an affine permutation. Conditional on another
+label's image in a row, each possible source image has probability
+at most $2/P$. In the row argument of
+Section~\ref{sec:scatter-support}, retain at least $r/2$ raw or
+same-row hits in each of half the witnessing tuples when possible.
+Otherwise a cut retains at least $r/16$ hits from red to blue in a
+constant fraction of the tuples. Expose only the blue rows in the
+latter case. In both cases the retained source rows allow
+\eqref{eq:iso-incidence}. For hits to different words of the same
+group the per-source bound after exposing blue rows is $O(tSL/P)$,
+at most $n^{-\epsilon_0/2}$ eventually. The factor at most $4^t$ for
+the cuts and choices of sources is absorbed. Thus at most $t/100$
+words are lost in each of the two removals at cost $n^{-\Omega_r(t)}$
+per group. At least $t/2-2t/100$ matching edges survive. For a fixed
+decoding layout independent of the encoding layout, use
+\eqref{eq:iso-incidence} directly, including every pointer check.
+Write $E_{\rm lay}$ for the sum of the three layout exception masses,
+averaging the last with the independent law below. It is bounded by
+a polynomial factor times
+\[
+ n^{-\Omega_r(R)}+n^{-\Omega_r(t)}+n^{-\Omega_r(W^{1/3})}.
+\]
+
+\paragraph{The common two-word estimate.}
+For clarity, the only extraction assertion needed here is the
+classical-report case of Lemma~\ref{lem:twoarms}. Take word length
+$L$ or $L_0$ and use \eqref{eq:q12} and \eqref{eq:qkey} with
+$\ell=2d$ as in Section~\ref{sec:pair-extraction}. The two reports
+and success bit of Alice in \eqref{eq:pair-reports} fit the idle
+allowance $4d+1\le L/4$ for local length $L$. Dephasing the reports
+and retaining Bob's classical records in \eqref{eq:qreport} gives
+the actual successful marginal, including the equality flag and the
+changed key on change. Appendices~\ref{app:header} and~\ref{app:keys}
+prove this estimate for arbitrary commuting priors. Applying the
+shift estimate \eqref{eq:shift-group} to this marginal gives the
+comparison of Lemma~\ref{lem:pair-replace}. In particular its filters
+\eqref{eq:guess-filter} are summed on the raw transcript before
+charging the interpolation error.
+
+\subsection{The two positive branches and the error bound}\label{sec:iso-end}
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:isometric}]
+Fix $a$ in the diagonal channel. We describe how the estimates of
+Section~\ref{sec:comparison-end} give simulator coefficients for
+the diagram of \eqref{eq:iso-cones}.
+
+\paragraph{The first key.}
+With the two numerical key guesses fixed, fix the original physical
+second array. Data preparation is independent of the selected first
+words. Since $RL_0S<D_0$, one copy of each returned pointer bit can
+be read outside the joint forward cones of all the selected words.
+Use the same copies for all guesses. They prescribe the addresses
+on valid returns. Test all other copies separately.
+Equation~\eqref{eq:iso-incidence} and Lemma~\ref{lem:iso-graph}
+supply $\Omega_r(R)$ disjoint candidate edges. Apply
+\eqref{eq:seed-loss} with $e_0=o(L_0)$ and $\sqrt R=o(L_0)$.
+As in Section~\ref{sec:replace-first}, sum the exterior prescriptions
+with their actual prior masses for each guess. The address read and
+the raw sum flag precede any numerical decoding choice. We may now
+use an independent uniform $K$ at encoding, reusing it at decoding
+on equality of the two first \emph{sums} and using the returned key
+on change. This costs $2^{-\Omega_r(\sqrt R)}+2^{-\Omega(L_0)}$
+in addition to the layout exceptions.
+
+\paragraph{Equality.}
+Fix the original first header. First force the decoder to use $K$
+on all returns, retaining the first records in its environment.
+For each group the surviving matching and the exterior size bound
+permit \eqref{eq:seed-loss} with $e_1=o(L)$ and $\sqrt t=o(L)$.
+The independent replacement seed is reused exactly on
+\eqref{eq:group-event}. With the physical second array fixed,
+replace the polynomial masks by full Pauli masks one group at a
+time. The second consequence of \eqref{eq:thin} applies with the
+same $C,\eta$ and at most $W^{1/3}$ exceptional sites. This costs
+$2^{-\Omega_r(W^{1/4})}$ per group.
+
+For fixed physical headers the check array is fixed too. Thus the
+raw subinstruments on data are independent of the fresh tag, offset
+and mask parameters as maps, even when their outcome probabilities
+depend on the data state. Section~\ref{sec:forced} applies record by
+record. If all group sums copy, the Pauli average leaves a nonnegative
+identity coefficient and accepted nonscalar mass at most $\beta_0$
+from \eqref{eq:tag-failure}. Otherwise the masks on the changed groups
+depolarize their inputs. Absorb the offset on the remaining groups
+into their uniform masks within each record. The mass before the
+residual offset correction is then independent of its seed.
+The stabilizer average and \eqref{eq:offset-bias} bound the total
+accepted mass of these records by $4^{-w}+\theta$. This sum uses
+only that their preprojection masses sum to at most one.
+
+If the forced accepted map has diamond error $\delta$ from a
+nonnegative multiple of identity, \eqref{eq:commutator-column}
+persists after projecting its original dilation onto valid first
+records with equal sums. The logical Pauli average of this restricted
+column has the form $I\otimes\ket{\gamma}$. The actual equality
+branch is within $4\sqrt{\delta}$ of $\|\gamma\|^2\id$. This
+restriction avoids conditioning the layout estimates on equality.
+
+\paragraph{Change.}
+Read the $h_0$ bits of the transcript $h$ before testing the remaining
+repetitions. Each numerical transcript tests fixed outputs, even
+though the first read selects the second. Its past has at most
+$S h_0$ original wires. For fixed physical headers and $a$ the data
+marginal on that past is tracial and decoupled from the reference
+by \eqref{eq:scatter-erasure}, for every choice of pads and tags.
+The law of $h$ is therefore independent of the fresh $K$ and the
+logical state. Averaging the physical second array preserves this
+independence. This supplies the averaging law for the fixed decoding
+layout at $K'(h)$ in the last incidence estimate.
+
+Mark each original group with a word or data site in the queried past.
+The union $B_h$ of the marked data groups has size at most
+$S h_0 w<u$. As in Section~\ref{sec:changed-first}, leave those groups
+alone. Replace the other seeds and then their masks at the input only.
+Include all corrections for $K'(h)$ and the individual pointer tests.
+The query can precede the fresh variables at each active step since
+they cannot reach it. Its mass is independent of the guesses.
+For a word step it depends at most on the fixed words outside the
+active group, by the same tracial identity. For a mask step the
+physical array is fixed. The exterior contraction can only decrease
+that mass. A common order of group steps, skipping marked groups,
+therefore sums the errors with cost at most one query mass in total
+per group. There is no factor $2^{h_0}$ in this comparison.
+
+All data outside $B_h$ are now depolarized. On $B_h$ the input was
+already tracial and decoupled. Thus before applying the branch map
+the entire data input can be replaced by $I/2^N$ times the reference
+marginal. The resulting positive replacement operators sum to one
+$\omega\ge0$ of trace at most one, since the query probabilities
+still sum to at most one.
+
+\paragraph{Normalization.}
+Average the positive coefficients over the original first header and
+all layouts $a$. Write $\Phi_{\rm acc}$ for the accepted map of the
+actual coherent code. Combining \eqref{eq:iso-cost} with the
+preceding bounds gives one $p\ge0$ and $\omega\ge0$ with
+\begin{equation}\label{eq:iso-error}
+ \begin{aligned}
+ \|\Phi_{\rm acc}-p\id-R_\omega\|_\diamond
+   &\le \Delta_{\rm coh}+O(\sqrt{\Gamma}),\\
+ \Gamma&=E_{\rm lay}+2^{-\Omega_r(\sqrt R)}+2^{-\Omega(L_0)}
+             +\beta_0+\theta+4^{-w}\\
+ &\quad +P\big(2^{-\Omega_r(\sqrt t)}+2^{-\Omega(L)}
+                         +2^{-\Omega_r(W^{1/4})}\big).
+ \end{aligned}
+\end{equation}
+The square root pays for the restricted column. Let $\Delta$ denote
+the right side of the first line. If $p+\Tr\omega>1$, tracing on any
+normalized input bounds the excess by $\Delta$. Scale both
+coefficients down proportionally in that case and supply any missing
+mass as failure. The failure difference is minus the partial trace
+of the accepted difference. Hence the full error is at most
+$4\Delta$. The replacement part can be normalized to a state whenever
+its weight is positive, and any state suffices at weight zero.
+All coefficients were chosen independently of the input, reference
+and final test. For a mixture of wirings average the positive
+coefficients with the wiring probabilities.
+
+Since $\sqrt t=\Theta(W^{\eta/8})$ and $W=\Theta(n^\alpha)$,
+polynomial factors and the square root leave an error at most
+$2^{-\Omega(n^\zeta)}$ for $\zeta=\alpha\eta/16$.
+Equation~\eqref{eq:iso-rate} gives the same power in the rate loss.
+This proves \eqref{eq:iso-theorem}.
+\end{proof}
+
+\section{Architectural bounds and open questions}\label{sec:obstructions}
+
+Two questions remain open in the full commuting-operator model with
+arbitrary wiring. Is there a general converse at $c=1$ with unrestricted
+decoder complexity? At fixed positive rate gap and a fixed positive
+fraction of logarithmic depth below that endpoint, can one obtain
+pure exponential error $2^{-\Omega(n)}$? We give a reachability
+obstruction and two exact approximation bounds. Their scope is the
+architecture and the proof steps used above.
+
+\subsection{Full reach and the quantifiers at the endpoint}\label{sec:iso-endpoint}
+
+\begin{proposition}[Endpoint reachability and encoder spectra]\label{prop:iso-endpoint}
+At $n=b^j$ an arity-$b$ diagram of depth $j$ can have all $n$ inputs
+in the past of every output and all $n$ outputs in the future of
+every input. Separately, any exactly recoverable channel from $k$
+to $n$ qubits is a mixture of at most $2^{n-k}$ orthogonal-range
+isometries. The latter count is attained, even with equal weights.
+\end{proposition}
+\begin{proof}
+Label the wires by $j$ base-$b$ digits. Layer $i$ groups the wires
+that agree off digit $i$. After the first $i$ layers a wire's past
+consists of all changes in digits $1,\ldots,i$, by induction.
+Reversing the layers gives the forward assertion. This extends
+the binary example in Section~\ref{sec:reach}.
+
+For the second assertion let $A_i$ be encoder Kraus operators and
+$B_j$ decoder Kraus operators. Exact recovery has Choi rank one, so
+$B_jA_i=c_{ji}\iota$ with $\iota$ the inclusion isometry. Trace
+preservation gives
+\[
+ A_i^*A_{i'}=\sum_j\overline{c_{ji}}c_{ji'}I .
+\]
+Diagonalize this positive Gram matrix by a change of Kraus basis.
+Discard zero operators. The others have the form
+$\sqrt{\lambda_i}V_i$ with $V_i^*V_{i'}=\delta_{ii'}I$ and
+$\sum_i\lambda_i=1$. Dimension gives the bound as in
+Proposition~\ref{prop:rank}. Adjoining $n-k$ maximally mixed qubits
+and discarding them at recovery attains it with
+$\lambda_i=2^{-(n-k)}$.
+\end{proof}
+
+Full reachability is a property of paths. The operations computable
+on the ports are a separate question. Every terminal may now see every
+selected row, and even one active input can make $Y$ in
+\eqref{eq:scatter-bell} the whole data output. A nonzero-message
+isometry cannot have the same tracial output for all messages.
+Thus both sparse incidence and the exterior argument can fail
+before the storage estimates enter.
+
+The mixed-ancilla example concerns allowed encoder spectra only.
+Its largest weight tends to zero for $n-k\to\infty$ even when
+$n-k=o(n)$. The bound \eqref{eq:swap} at logarithmic depth can
+therefore vanish for general exact encoders. For an isometry its
+largest weight is one, but the depth order of that argument does
+not fix the coefficient at one. Theorem~\ref{thm:channel} applies
+at decoder depth plus one and supplies no bound on the decoder
+depth itself. Finally both the code and $\zeta$ in
+Theorem~\ref{thm:isometric} depend on the strict depth slack.
+Taking $c$ up to one in that theorem gives no endpoint converse.
+
+\subsection{Exact distance to operators omitting a coordinate}\label{sec:deletion-distance}
+
+\begin{proposition}[Sharp deletion bound]\label{prop:deletion-distance}
+On $v$ qubits let $\mathcal L_v$ be the linear span of operators
+acting as identity on at least one of those qubits. Then
+\begin{equation}\label{eq:deletion-distance}
+ \inf_{L\in\mathcal L_v}
+ \|(\ket{+}\bra{+})^{\otimes v}-L\|=2^{-v}
+\end{equation}
+in operator norm. More generally, for $g$ disjoint blocks of $r$
+qubits with $v=rg$, let $X_{[i]}$ flip every bit of block $i$.
+Then
+\begin{equation}\label{eq:block-distance}
+ \inf_{L\in\mathcal L_v}
+ \left\|\prod_{i=1}^g\frac{I+X_{[i]}}{2}-L\right\|=2^{-g}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+For every $L$ in the span, $\bra{1^v}L\ket{0^v}=0$. For the
+block projection this matrix element is $2^{-g}$, a lower bound
+on the distance. In the Pauli expansion omit the single term
+$2^{-g}X^{\otimes v}$. Every remaining term acts by identity on
+at least one block, and the omitted term has norm $2^{-g}$.
+For $r=1$ this proves \eqref{eq:deletion-distance}.
+\end{proof}
+
+Arbitrary signed coefficients are already allowed in this span.
+Thus an argument using only a missing coordinate on $v=o(n)$
+distinguishing sites cannot guarantee a uniform $2^{-\Omega(n)}$
+approximation for this class of tests. The marker comparison in
+\eqref{eq:iso-encoding} uses at most one selected-side bit per row.
+Distinct address evaluation points and the marker budget alone give
+\begin{equation}\label{eq:marker-limit}
+ T_0\le A,\qquad T_0A\le n,\qquad T_0\le\sqrt n .
+\end{equation}
+This applies even at fixed positive rate gap. Retuning the number
+of rows cannot yield a linear exponent from this comparison alone.
+The actual decoded test may have additional structure.
+
+\subsection{Exact discrepancy of a multiplication seed}\label{sec:product-distance}
+
+\begin{proposition}[Marginal of the product projection]\label{prop:product-distance}
+Let $Z=(a,b)$ be uniform on $\mathbb F_{2^d}^2$ and let
+$g_e(Z)=\pi_e(ab)$ for a surjective binary coordinate projection,
+$1\le e\le d$. With $U_e$ the uniform law on $e$ bits,
+\begin{equation}\label{eq:product-distance}
+ \|\mathcal L(g_e(Z))-U_e\|_1=2^{1-d}(1-2^{-e}).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Conditionally on $a\ne0$ the product is uniform. At $a=0$ it is
+zero. The projected law is $(1-2^{-d})U_e+2^{-d}\delta_0$.
+Since $\|\delta_0-U_e\|_1=2(1-2^{-e})$, the formula follows in the
+full norm.
+\end{proof}
+
+Even a perfectly uniform pair of field elements incurs this exact
+loss at the single-marginal replacement in
+Section~\ref{sec:pair-extraction}. Charging it in absolute norm
+requires $d=\Omega(n)$ for a linear error exponent. With $v$ disjoint
+pairs of $L$-bit words, $2vL\le n$ and $d=O(L)$, so $v\to\infty$
+forces $d=o(n)$. This obstruction is independent of the marker
+array. Equations~\eqref{eq:deletion-distance}--\eqref{eq:product-distance}
+bound intermediate approximations. They give no lower bound of this
+size on the optimal non-malleability error of the code. At vanishing
+rate loss the separate channel bound in Proposition~\ref{prop:rank}
+already excludes a linear exponent.
+
 
 \appendix
 \section{The directional header estimate}\label{app:header}
@@ -9161,7 +10066,13 @@ interpolation, ordered edge lists, conditional affine placements and
 seed filters. They also test field shifts, limited independence,
 Bell contractions, the adaptive query, tag syndromes, the offset
 average on each record and the restriction of a twirled column.
-In total the program reports 33 groups.
+The isometry checks cover polynomial layouts, successive dephasing,
+recovery on matrix units, signed deletion, Bell tests, exact projection
+distances, graph counting, field products, paired actions, tag and
+Pauli averages, parameter inequalities and endpoint reachability.
+The final group checks the equations shared by the isometry proof and
+the appendices, and the statements of the architectural bounds.
+In total the program reports 46 groups.
 
 The finite examples do not certify general operator inequalities, diamond norms,
 asymptotic error exponents or circuit depth. In particular, the reversible walk
@@ -9170,6 +10081,8 @@ does not prove the genus formula. The proof of \eqref{eq:H} is analytic.
 The two-share argument is proved in Appendices~\ref{app:keys}--\ref{sec:qqend}.
 The monotone expansion theorem~\cite{BY}, the circuit mixing bound~\cite{BHH}
 and the tower genus bound~\cite{GS} are published mathematical inputs.
+References to unrefereed work give context and attribution. All
+estimates adapted from that work are proved in this paper.
 The computational statements assume the decisional indistinguishability
 specified in Section~\ref{sec:generator}.
 
